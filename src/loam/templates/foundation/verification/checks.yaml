@@ -1,0 +1,17 @@
+schemaVersion: 1
+defaults:
+  timeoutMs: 300000
+checks: []
+# Candidate checks discovered from project scripts are written below as comments.
+# Enable and validate entries before relying on them. Example:
+# checks:
+#   - id: lint
+#     name: Linting
+#     level: linting
+#     description: Run the project linter.
+#     command: "npm run lint"
+#     enabled: true
+#     appliesTo:
+#       - "src/**"
+#     cwd: "."
+#     timeoutMs: 120000
