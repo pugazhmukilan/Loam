@@ -5,7 +5,15 @@ description: Initialize a repository, inspect it, track a task, and record verif
 
 # Quick Start
 
-Use this sequence on a repository where you want a LOAM foundation. Preview the plan before writing files.
+Use this sequence on a repository where you want a LOAM foundation.
+
+## Install the CLI
+
+```bash
+pip install loam-foundation
+```
+
+See [Installation](./installation) for `pipx`, `uv tool`, and source-checkout options.
 
 ## Preview, then initialize
 

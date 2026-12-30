@@ -35,7 +35,7 @@ Coding agents are expected to read `AGENTS.md` first, follow the workflow or ski
 
 ## Where to go next
 
-- [Installation](./installation) covers Python, `uv`, and `pip`.
+- [Installation](./installation) covers installing from PyPI and working from a source checkout.
 - [Quick Start](./quick-start) initializes a repository and walks through the first task.
 - [Architecture](../concepts/architecture) maps the foundation layout.
 - [CLI Overview](../cli/overview) lists commands, global options, and exit codes.

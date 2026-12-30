@@ -117,8 +117,15 @@
   line-height: 1.65;
 }
 
-.hero-docs-btn {
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
   margin-top: 1.5rem;
+}
+
+.hero-docs-btn {
   min-height: 2.75rem;
   padding: 0.55rem 1.35rem;
   border-color: var(--accent);
@@ -132,6 +139,22 @@
 .hero-docs-btn:hover {
   text-decoration: none;
   filter: brightness(1.12);
+}
+
+.hero-source-btn {
+  min-height: 2.75rem;
+  padding: 0.55rem 1.15rem;
+  border-color: var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.hero-source-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  text-decoration: none;
 }
 
 .copy-command {

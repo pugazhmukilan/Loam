@@ -16,7 +16,7 @@ export const VERSION = '0.1.0' // src/loam/__init__.py
 export const LICENSE = 'MIT' // LICENSE
 export const REPO_URL = 'https://github.com/pugazhmukilan/Loam' // git remote origin
 export const FIRST_COMMAND = 'loam init --dry-run' // README quick start; src/loam/cli/commands/init_cmd.py
-export const INSTALL_HINT = 'pip install -e .' // README installation, from a source checkout
+export const INSTALL_HINT = 'pip install loam-foundation' // PyPI distribution; installs the loam CLI
 
 export interface CommandDemo {
   id: string

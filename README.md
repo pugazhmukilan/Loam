@@ -108,7 +108,7 @@ Requirements:
 - Git is optional, but enables repository detection and `--changed` verify
   selection.
 
-Install from PyPI:
+Install from [PyPI](https://pypi.org/project/loam-foundation/):
 
 ```bash
 pip install loam-foundation
@@ -116,7 +116,8 @@ loam --version
 ```
 
 The PyPI distribution is named `loam-foundation`; it installs the `loam`
-command and the `loam` Python package.
+command and the `loam` Python package. No repository clone or checkout is
+required.
 
 For an isolated global CLI install:
 

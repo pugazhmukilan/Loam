@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Copy, Check } from 'lucide-react'
-import { FIRST_COMMAND, INSTALL_HINT, TAGLINE } from './content'
+import { FIRST_COMMAND, INSTALL_HINT, REPO_URL, TAGLINE } from './content'
 
 function Banner() {
   return <img className="home-banner" src="/image-Photoroom.png" alt="LOAM" />
@@ -51,7 +51,7 @@ function CopyCommand() {
         {copied ? 'Copied' : 'Copy'}
       </button>
       <span className="install-hint">
-        from a checkout: <code>{INSTALL_HINT}</code>
+        install from PyPI: <code>{INSTALL_HINT}</code>
       </span>
     </div>
   )
@@ -69,9 +69,19 @@ export function Hero() {
         Your coding agent wakes up with total amnesia. LOAM gives it instructions, context, tasks and verification,
         as plain files inside your existing project.
       </p>
-      <Link className="button hero-docs-btn" to="/docs">
-        Enter the docs <span aria-hidden="true">→</span>
-      </Link>
+      <div className="hero-actions">
+        <Link className="button hero-docs-btn" to="/docs">
+          Enter the docs <span aria-hidden="true">→</span>
+        </Link>
+        <a
+          className="button hero-source-btn"
+          href={REPO_URL}
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          View source on GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </div>
       <CopyCommand />
     </div>
   )

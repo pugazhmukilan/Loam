@@ -9,6 +9,8 @@ LOAM requires Python 3.11 or newer. Git is optional. When Git is available, LOAM
 
 The CLI and this documentation website are separate. Installing LOAM does not install or run the website.
 
+Install the published package from [PyPI](https://pypi.org/project/loam-foundation/); no repository clone or checkout is required.
+
 ## Install from PyPI
 
 ```bash
@@ -33,6 +35,19 @@ pip install --upgrade loam-foundation
 pipx upgrade loam-foundation
 uv tool upgrade loam-foundation
 ```
+
+## Initial setup
+
+After installing LOAM, open your project directory and preview initialization before writing files:
+
+```bash
+cd /path/to/project
+loam init --dry-run
+loam init
+loam status
+```
+
+`--dry-run` shows the plan and writes nothing. `loam init` creates `.loam/` and connects the enabled agent entry points. `loam status` confirms the foundation state and suggests the next command.
 
 ## From a source checkout with uv
 
@@ -69,7 +84,7 @@ loam --help
 loam --version
 ```
 
-The version reported for this repository line is `0.1.0`.
+The current published release is `0.1.0` on [PyPI](https://pypi.org/project/loam-foundation/).
 
 ## Related documentation
 

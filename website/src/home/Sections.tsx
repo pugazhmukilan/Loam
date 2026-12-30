@@ -75,7 +75,7 @@ export function HomeFooter() {
       <p className="home-footer-line">{FOOTER_LINE}</p>
       <p className="home-footer-meta">
         <a href={REPO_URL} target="_blank" rel="noreferrer noopener">
-          GitHub ↗
+          Source on GitHub ↗
         </a>{' '}
         · v{VERSION} · {LICENSE} license
       </p>
