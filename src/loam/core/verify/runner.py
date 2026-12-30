@@ -10,7 +10,7 @@ from loam.core import layout
 from loam.core.clock import Clock
 from loam.core.config.schema import CheckItem
 from loam.core.errors import LoamError
-from loam.core.paths import foundation_path
+from loam.core.paths import foundation_path, foundation_rel
 from loam.core.reports.writer import write_report
 from loam.core.tasks.store import append_task_evidence, show_task
 from loam.core.verify.checks import (
@@ -59,6 +59,7 @@ class CheckResult:
             "durationMs": self.duration_ms,
             "stdout": self.stdout,
             "stderr": self.stderr,
+            "definitionPath": foundation_rel(layout.CHECKS_FILE),
         }
         if self.error is not None:
             data["error"] = self.error
@@ -79,6 +80,7 @@ class VerifyReport:
     changed_files: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     report_path: str | None = None
+    task_path: str | None = None
 
     @property
     def result(self) -> str:
@@ -128,11 +130,15 @@ class VerifyReport:
             "results": [item.to_dict() for item in self.results],
             "changedFiles": self.changed_files,
             "notes": self.notes,
+            "checksPath": foundation_rel(layout.CHECKS_FILE),
+            "reportsPath": foundation_rel(layout.VERIFY_REPORTS_DIR),
         }
         if self.report_path is not None:
             data["reportPath"] = self.report_path
         if self.task_id is not None:
             data["task"] = self.task_id
+        if self.task_path is not None:
+            data["taskPath"] = self.task_path
         if self.base is not None:
             data["base"] = self.base
         return data
@@ -291,6 +297,7 @@ def run_verification(
             "NO_CHECKS_ENABLED",
             "No enabled verification checks are configured in .loam/verification/checks.yaml.",
             hint="Add or enable checks in .loam/verification/checks.yaml before running verification.",
+            path=foundation_rel(layout.CHECKS_FILE),
         )
     scope = "all"
     notes: list[str] = []
@@ -363,6 +370,7 @@ def run_verification(
 
     if selected_task_id is not None:
         task_record = show_task(root, selected_task_id)
+        report.task_path = task_record.relative_path
         link = _relative_report_link(task_record.path, report_file)
         stamp = report.generated_at
         bullet = (

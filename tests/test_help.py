@@ -69,10 +69,13 @@ def test_help_shows_clear_option_values_and_defaults_once() -> None:
     assert "--title TEXT" in out
     assert "--priority LEVEL" in out
     assert "--status STATUS" in out
+    assert "--acceptance-criteria TEXT" in out
     assert "--feature FEATURE" in out
     assert "(default:" not in out.lower()
-    assert "to medium." in out.lower()
-    assert "to backlog." in out.lower()
+    flat = " ".join(out.lower().replace("│", " ").split())
+    assert "defaults to medium." in flat
+    assert "defaults to backlog." in flat
+    assert "defaults to untitled task" in flat
 
 
 def test_long_help_has_moved_explanations() -> None:

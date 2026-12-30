@@ -9,7 +9,7 @@ from loam.core.adapters.skill_sync import SkillAction, SyncPlan
 from loam.core.clock import Clock
 from loam.core.config.load import load_foundation
 from loam.core.config.save import write_yaml_model
-from loam.core.config.schema import SyncedSkill
+from loam.core.config.schema import FoundationConfig, SyncedSkill
 from loam.core.errors import LoamError
 from loam.core.paths import foundation_file
 
@@ -20,6 +20,7 @@ class SyncResult:
     entry_actions: list[EntryAction] = field(default_factory=list)
     conflicts: list[SkillAction] = field(default_factory=list)
     in_sync: list[str] = field(default_factory=list)
+    skill_roots: dict[str, str] = field(default_factory=dict)
     check: bool = False
     changed: bool = False
     pending: bool = False
@@ -28,6 +29,18 @@ class SyncResult:
     @property
     def ok(self) -> bool:
         return self.exit_code == 0
+
+
+def _skill_roots_rel(root: Path, foundation: FoundationConfig) -> dict[str, str]:
+    mapping = skill_sync.root_map(root, foundation)
+    resolved = root.resolve()
+    result: dict[str, str] = {}
+    for key, path in mapping.items():
+        try:
+            result[key] = path.resolve().relative_to(resolved).as_posix()
+        except ValueError:
+            result[key] = path.as_posix()
+    return result
 
 
 def _synced_signature(items: list[SyncedSkill]) -> list[tuple[str, str | None, str | None]]:
@@ -57,6 +70,7 @@ def run_sync(
         if state != "current":
             planned_entries.append(EntryAction(agent, target, state))
 
+    skill_roots = _skill_roots_rel(root, foundation)
     pending = bool(plan.actions or plan.conflicts or planned_entries)
     if check:
         exit_code = 1 if pending else 0
@@ -65,6 +79,7 @@ def run_sync(
             entry_actions=planned_entries,
             conflicts=plan.conflicts,
             in_sync=plan.in_sync,
+            skill_roots=skill_roots,
             check=True,
             changed=False,
             pending=pending,
@@ -96,6 +111,7 @@ def run_sync(
         entry_actions=actual_entries,
         conflicts=plan.conflicts,
         in_sync=plan.in_sync,
+        skill_roots=skill_roots,
         check=False,
         changed=changed or state_changed,
         pending=False,

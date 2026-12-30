@@ -7,6 +7,9 @@ from loam.core import layout
 from loam.core.config.load import load_checks
 from loam.core.config.schema import CheckItem, ChecksConfig
 from loam.core.errors import LoamError
+from loam.core.paths import foundation_rel
+
+_CHECKS_PATH = foundation_rel(layout.CHECKS_FILE)
 
 
 def load_checks_validated(root: Path) -> ChecksConfig:
@@ -16,12 +19,14 @@ def load_checks_validated(root: Path) -> ChecksConfig:
             "CONFIG_INVALID",
             f"Unsupported checks.yaml schemaVersion: {config.schemaVersion}",
             hint=f"Use schemaVersion: {layout.SCHEMA_VERSION}.",
+            path=_CHECKS_PATH,
         )
     if config.defaults.timeoutMs <= 0:
         raise LoamError(
             "CONFIG_INVALID",
             "checks.yaml defaults.timeoutMs must be a positive integer.",
             hint="Set defaults.timeoutMs to a positive number of milliseconds.",
+            path=_CHECKS_PATH,
         )
     seen: set[str] = set()
     for item in config.checks:
@@ -30,12 +35,14 @@ def load_checks_validated(root: Path) -> ChecksConfig:
                 "CONFIG_INVALID",
                 "checks.yaml contains a check with an empty id.",
                 hint="Give every check a unique non-empty id.",
+                path=_CHECKS_PATH,
             )
         if item.id in seen:
             raise LoamError(
                 "CONFIG_INVALID",
                 f"Duplicate check id in checks.yaml: {item.id}",
                 hint="Check ids must be unique.",
+                path=_CHECKS_PATH,
             )
         seen.add(item.id)
         if item.level not in layout.CHECK_LEVELS:
@@ -43,18 +50,21 @@ def load_checks_validated(root: Path) -> ChecksConfig:
                 "CONFIG_INVALID",
                 f"Invalid level for check `{item.id}`: {item.level}",
                 hint="Allowed levels: " + ", ".join(layout.CHECK_LEVELS),
+                path=_CHECKS_PATH,
             )
         if not item.command.strip():
             raise LoamError(
                 "CONFIG_INVALID",
                 f"Check `{item.id}` has an empty command.",
                 hint="Provide the full shell command to run.",
+                path=_CHECKS_PATH,
             )
         if item.timeoutMs is not None and item.timeoutMs <= 0:
             raise LoamError(
                 "CONFIG_INVALID",
                 f"Check `{item.id}` has a non-positive timeoutMs.",
                 hint="Use a positive number of milliseconds or omit timeoutMs.",
+                path=_CHECKS_PATH,
             )
     return config
 

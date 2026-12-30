@@ -87,6 +87,69 @@ def test_task_create_list_show_and_updates(initialized: Path) -> None:
     assert payload["data"]["previous"]["title"] == "Lightweight fix"
 
 
+def test_task_create_with_acceptance_criteria(initialized: Path) -> None:
+    code, payload = invoke_json(
+        initialized,
+        "task",
+        "create",
+        "--title",
+        "Validate login",
+        "--acceptance-criteria",
+        "Invalid tokens are rejected with 401",
+        "--acceptance-criteria",
+        "- Valid tokens still succeed\n2. Errors are logged",
+    )
+    assert code == 0
+    data = payload["data"]
+    assert data["id"] == "TASK-001"
+    path = initialized / data["path"]
+    text = path.read_text(encoding="utf-8")
+    assert "## Acceptance Criteria\n" in text
+    assert "- [ ] Invalid tokens are rejected with 401" in text
+    assert "- [ ] Valid tokens still succeed" in text
+    assert "- [ ] Errors are logged" in text
+    assert "Criterion to be defined before implementation." not in text
+    assert "<!-- Each criterion must be objectively checkable. -->" not in text
+    assert text.index("## Requirement") < text.index("## Acceptance Criteria")
+    assert text.index("## Acceptance Criteria") < text.index("## Verification Plan")
+
+    code, payload = invoke_json(initialized, "task", "show", "TASK-001")
+    assert code == 0
+    assert "- [ ] Invalid tokens are rejected with 401" in payload["data"]["body"]
+
+    code, payload = invoke_json(
+        initialized,
+        "task",
+        "create",
+        "--title",
+        "Small task",
+        "--light",
+        "--acceptance-criteria",
+        "- [x] Checkbox input is preserved",
+    )
+    assert code == 0
+    light_text = (initialized / payload["data"]["path"]).read_text(encoding="utf-8")
+    assert "- [x] Checkbox input is preserved" in light_text
+    assert "Criterion to be defined before implementation." not in light_text
+    assert "## Acceptance Criteria" in light_text
+    assert "## Verification Plan" in light_text
+
+
+def test_task_create_without_criteria_keeps_placeholder(initialized: Path) -> None:
+    code, payload = invoke_json(initialized, "task", "create", "--title", "No criteria")
+    assert code == 0
+    text = (initialized / payload["data"]["path"]).read_text(encoding="utf-8")
+    assert "- [ ] Criterion to be defined before implementation." in text
+    assert "<!-- Each criterion must be objectively checkable. -->" in text
+
+    code, payload = invoke_json(
+        initialized, "task", "create", "--title", "Blank criteria", "--acceptance-criteria", "  "
+    )
+    assert code == 0
+    blank_text = (initialized / payload["data"]["path"]).read_text(encoding="utf-8")
+    assert "- [ ] Criterion to be defined before implementation." in blank_text
+
+
 def test_task_ids_advance_and_missing_tasks_error(initialized: Path) -> None:
     invoke(initialized, "task", "create", "--title", "One")
     invoke(initialized, "task", "create", "--title", "Two")

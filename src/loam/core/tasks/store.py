@@ -12,8 +12,12 @@ from loam.core.config.schema import FoundationConfig
 from loam.core.errors import FrontmatterError, LoamError
 from loam.core.fs.safe_write import atomic_write_text, exclusive_write_text, read_text_exact
 from loam.core.markdown.frontmatter import parse_document, update_frontmatter
-from loam.core.markdown.sections import append_to_section, section_has_content
-from loam.core.paths import foundation_path
+from loam.core.markdown.sections import (
+    append_to_section,
+    replace_section,
+    section_has_content,
+)
+from loam.core.paths import foundation_path, foundation_rel
 
 
 @dataclass
@@ -167,6 +171,29 @@ def _template_path(root: Path, name: str) -> Path:
     return foundation_path(root, f"{layout.TASK_TEMPLATES_DIR}/{filename}")
 
 
+_CHECKBOX_RE = re.compile(r"^[-*+]\s*\[[ xX]\]\s*\S")
+_BULLET_RE = re.compile(r"^(?:[-*+]|\d+[.)])\s+(.*)$")
+
+
+def format_acceptance_criteria(raw_items: list[str] | None) -> str:
+    if not raw_items:
+        return ""
+    lines: list[str] = []
+    for raw in raw_items:
+        for line in raw.splitlines():
+            stripped = line.strip()
+            if not stripped:
+                continue
+            if _CHECKBOX_RE.match(stripped):
+                lines.append(stripped)
+                continue
+            match = _BULLET_RE.match(stripped)
+            text = match.group(1).strip() if match else stripped
+            if text:
+                lines.append(f"- [ ] {text}")
+    return "\n".join(lines)
+
+
 def create_task(
     root: Path,
     *,
@@ -175,6 +202,7 @@ def create_task(
     status: str = "backlog",
     priority: str = "medium",
     features: list[str] | None = None,
+    acceptance_criteria: list[str] | None = None,
     light: bool = False,
 ) -> tuple[TaskRecord, list[str]]:
     _validate_status(status, allowed=("backlog", "active"))
@@ -213,8 +241,14 @@ def create_task(
             f"Task template not found: {template.relative_to(root).as_posix()}",
             hint="Restore the task templates under .loam/tasks/templates/ or re-run `loam init`.",
             exit_code=2,
+            path=template.relative_to(root).as_posix(),
         )
     template_body = read_text_exact(template).strip("\r\n")
+    criteria = format_acceptance_criteria(acceptance_criteria)
+    if criteria:
+        template_body = replace_section(
+            template_body, "Acceptance Criteria", criteria
+        ).rstrip("\r\n")
     body = f"# {task_id}: {clean_title}\n\n{template_body}\n"
     text = _render_task_document(meta, body)
     directory = _task_dir(root, "active" if status == "active" else "backlog")
@@ -225,6 +259,7 @@ def create_task(
             "TASK_DESTINATION_EXISTS",
             f"Task file already exists: {path.relative_to(root).as_posix()}",
             hint="Re-run the command; task IDs are allocated from existing files.",
+            path=path.relative_to(root).as_posix(),
         )
     record = TaskRecord(
         path=path,
@@ -285,6 +320,66 @@ def task_json_item(record: TaskRecord) -> dict[str, Any]:
         "dependsOn": record.depends_on,
         "path": record.relative_path,
     }
+
+
+def _feature_paths(root: Path, record: TaskRecord) -> list[dict[str, Any]]:
+    from loam.core.check.validators.features import feature_index_entries
+
+    try:
+        foundation: FoundationConfig | None = load_foundation(root)
+    except LoamError:
+        foundation = None
+    index: dict[str, Any] = {}
+    for entry in feature_index_entries(root, foundation):
+        index.setdefault(entry.id.upper(), entry)
+    maps_rel = foundation_rel(layout.FEATURE_MAPS_DIR)
+    result: list[dict[str, Any]] = []
+    for feature in record.features:
+        key = feature.upper()
+        indexed = index.get(key)
+        path: str | None = None
+        exists = False
+        if indexed is not None and indexed.target is not None:
+            target = Path(indexed.target)
+            try:
+                path = target.relative_to(root.resolve()).as_posix()
+            except ValueError:
+                path = target.as_posix()
+            exists = target.is_file()
+        if path is None:
+            candidate_rel = f"{maps_rel}/{feature}.md"
+            path = candidate_rel
+            exists = (root / candidate_rel).is_file()
+        result.append(
+            {
+                "id": feature,
+                "path": path,
+                "exists": exists,
+                "inIndex": indexed is not None,
+            }
+        )
+    return result
+
+
+def _template_rel(record: TaskRecord) -> str:
+    template = str(record.meta.get("template", "default")).strip() or "default"
+    if template == "light":
+        return foundation_rel(layout.TASK_LIGHT_TEMPLATE)
+    return foundation_rel(layout.TASK_DEFAULT_TEMPLATE)
+
+
+def task_detail(root: Path, record: TaskRecord) -> dict[str, Any]:
+    data = task_json_item(record)
+    data.update(
+        {
+            "template": str(record.meta.get("template", "default")) or "default",
+            "templatePath": _template_rel(record),
+            "featureIndexPath": foundation_rel(layout.FEATURE_INDEX),
+            "featurePaths": _feature_paths(root, record),
+            "checksPath": foundation_rel(layout.CHECKS_FILE),
+        }
+    )
+    return data
 
 
 def show_task(root: Path, task_id: str) -> TaskRecord:
@@ -378,6 +473,7 @@ def update_task(
                 "task's Verification Evidence section, or pass --force to bypass the guard."
             ),
             exit_code=1,
+            path=record.relative_path,
         )
 
     updates["updated"] = clock.timestamp()
@@ -395,6 +491,7 @@ def update_task(
             "TASK_DESTINATION_EXISTS",
             f"Cannot move task to {new_path.relative_to(root).as_posix()}: destination already exists.",
             hint="Resolve the duplicate task file before changing status.",
+            path=new_path.relative_to(root).as_posix(),
         )
     if new_path != old_path:
         new_path.parent.mkdir(parents=True, exist_ok=True)
@@ -402,6 +499,7 @@ def update_task(
             raise LoamError(
                 "TASK_DESTINATION_EXISTS",
                 f"Cannot move task to {new_path.relative_to(root).as_posix()}: destination already exists.",
+                path=new_path.relative_to(root).as_posix(),
             )
         old_path.unlink()
     else:

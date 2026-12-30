@@ -1114,6 +1114,9 @@ def _status_context_status(status: str) -> tuple[str, str]:
 def suggested_next_command(initialized: bool, report: StatusReport | None) -> str:
     if not initialized or report is None:
         return "loam init"
+    command = report.next_step.get("command")
+    if command:
+        return command
     if report.tasks_blocked > 0:
         return "loam task list --status blocked"
     if (report.last_verification or "").lower() == "failed":

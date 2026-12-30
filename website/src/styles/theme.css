@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light;
+  --background: #f9f9f9;
+  --surface: #ffffff;
+  --surface-strong: #efedef;
+  --foreground: #262626;
+  --muted: #6b666e;
+  --border: #e3dde4;
+  --accent: #bf40bf;
+  --accent-text: #9e259e;
+  --accent-contrast: #ffffff;
+  --accent-soft: #f9e8f9;
+  --header: rgb(249 249 249 / 92%);
+  /* Header nav buttons (home Workflow/Commands/Files + docs Home) */
+  --header-nav-link: #5d5460;
+  --header-nav-link-hover: #262626;
+  --header-nav-link-hover-bg: #ffffff;
+  --code-bg: #262626;
+  --code-fg: #f9f9f9;
+  --danger: #b42318;
+  --danger-soft: #fdeceb;
+  --warning: #8a5a12;
+  --warning-soft: #fbf3e4;
+  --tip: #215f86;
+  --tip-soft: #e8f3f8;
+  --shadow: 0 16px 40px rgb(38 38 38 / 12%);
+  --code-keyword: #ff8aff;
+  --code-string: #f2c078;
+  --code-comment: #b8b0ba;
+  --code-number: #8ec4e6;
+  --code-title: #ff8aff;
+  --code-literal: #d2b3e6;
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --header-height: 3.5rem;
+  --sidebar-width: 17rem;
+  --toc-width: 15rem;
+  --content-width: 44rem;
+  --radius: 8px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #101010;
+  --surface: #181818;
+  --surface-strong: #201a20;
+  --foreground: #f9f9f9;
+  --muted: #aca2ae;
+  --border: #2e2a2e;
+  --accent: #bf40bf;
+  --accent-text: #ff8aff;
+  --accent-contrast: #ffffff;
+  --accent-soft: #2a1a2a;
+  --header: rgb(16 16 16 / 96%);
+  --header-nav-link: #b4aab9;
+  --header-nav-link-hover: #ece8ee;
+  --header-nav-link-hover-bg: #121015;
+  --code-bg: #050505;
+  --code-fg: #f9f9f9;
+  --danger: #f0a8a0;
+  --danger-soft: #3a2422;
+  --warning: #e6c27a;
+  --warning-soft: #332a1c;
+  --tip: #9dcae4;
+  --tip-soft: #24303a;
+  --shadow: 0 16px 40px rgb(0 0 0 / 45%);
+  --code-keyword: #ff8aff;
+  --code-string: #f2c078;
+  --code-comment: #b8b0ba;
+  --code-number: #8ec4e6;
+  --code-title: #ff8aff;
+  --code-literal: #d2b3e6;
+}

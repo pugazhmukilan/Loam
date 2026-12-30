@@ -33,6 +33,7 @@ repository as readable Markdown, YAML, and agent entry files.
 - [Exit codes](#exit-codes)
 - [Terminal behavior](#terminal-behavior)
 - [Development](#development)
+- [Documentation website](#documentation-website)
 - [License](#license)
 
 ## Why LOAM?
@@ -272,7 +273,8 @@ with status `blocked`. Task IDs are allocated automatically and never reused.
 
 ```bash
 loam task create [--title TEXT] [--priority LEVEL] [--status STATUS]
-                 [--feature FEATURE]... [--light] [--json]
+                 [--acceptance-criteria TEXT]... [--feature FEATURE]...
+                 [--light] [--json]
 ```
 
 Create a task in the backlog or active folder.
@@ -282,9 +284,15 @@ Create a task in the backlog or active folder.
 | `--title TEXT` | Task title. Defaults to `Untitled Task`. |
 | `--priority LEVEL` | `low`, `medium`, `high`, or `critical`. Defaults to `medium`. |
 | `--status STATUS` | Initial status: `backlog` or `active`. Defaults to `backlog`. |
+| `--acceptance-criteria TEXT` | Optional criterion for the task's `Acceptance Criteria` section. Repeat the option or pass multiple lines for more than one criterion. Plain lines become `- [ ]` checklist items; existing checkbox items are preserved. |
 | `--feature FEATURE` | Link a feature ID such as `FEAT-001`. Repeat to link multiple features. |
 | `--light` | Use the smaller task template with fewer sections. |
 | `--json` | Print machine-readable output. |
+
+Providing `--acceptance-criteria` at creation seeds the definition of done so the
+task is readable by the next agent immediately. Without it, the template
+placeholder stays in place until criteria are filled in with `loam task show` and
+a manual edit.
 
 #### `loam task list`
 
@@ -352,10 +360,12 @@ according to the configured timeout, and writes a verification report under
 
 | Option | Description |
 | --- | --- |
-| `--task ID` | Select checks applicable to that task and append an evidence entry to the task document. |
-| `--changed` | Select checks whose `appliesTo` patterns match files changed in git. |
+| `--task ID` | Select enabled checks listed in the task's frontmatter `checks:` list (all enabled checks when the list is empty) and append an evidence entry to the task document. |
+| `--changed` | Select enabled checks whose `appliesTo` patterns match files changed in git, plus checks without `appliesTo`. |
 | `--base REF` | Git base ref used with `--changed`. |
 | `--json` | Print machine-readable results. |
+
+`--task` cannot be combined with `--changed` or `--base`.
 
 Results use these statuses: `passed`, `failed`, `error`, `timeout`, and
 `skipped` (shown as `Not Required` when a check does not apply).
@@ -523,8 +533,11 @@ checks:
 
 Check levels include static analysis, formatting, linting, type checking, unit
 testing, integration testing, runtime testing, end-to-end testing, regression
-testing, and architecture validation. `appliesTo` patterns are used by
-`loam verify --changed` and task-specific check selection.
+testing, and architecture validation. `appliesTo` patterns are used only by
+`loam verify --changed`. Task-specific selection (`loam verify --task ID`)
+uses the task's frontmatter `checks:` list instead. `loam init` creates
+`checks.yaml` with `checks: []` and commented candidates; add or enable real
+checks before running `verify`.
 
 ## JSON output and automation
 
@@ -550,9 +563,24 @@ Envelope shape:
 }
 ```
 
-Errors include stable `code`, `message`, optional `hint`, and the command's
-`exitCode`. This makes LOAM suitable for CI jobs, scripts, and agent tool
-loops.
+Errors include stable `code`, `message`, optional `hint`, optional `path`, and
+the command's `exitCode`. This makes LOAM suitable for CI jobs, scripts, and
+agent tool loops.
+
+JSON payloads are location-aware: records that refer to files or directories
+carry project-relative, POSIX-style `path` fields alongside their existing
+data, so scripts never need to guess where something lives under `.loam/` or
+the configured skill roots. Additions are backward-compatible.
+
+| Command | Location and guidance fields |
+| --- | --- |
+| `status` | `project.path`, `foundation.path`, `agents.entrypoints[]` (`agent`, `path`), `discovery.documents[].path`, `tasks.path`, `tasks.templatesPath`, `features.indexPath`, `features.mapsPath`, `verification.checksPath`, `verification.strategyPath`, `verification.reportsPath`, `integrity.reportsPath`, `current.statePath`, `current.handoffsPath`, `reports.directories`, and `next` (`command`, `path`). |
+| `task create` / `task show` / `task update` | `path`, `template`, `templatePath`, `featureIndexPath`, `featurePaths[]` (`id`, `path`, `exists`, `inIndex`), `checksPath`, and `next` (`command`, `path`). `task update` repeats these for `previous`. |
+| `task list` | Each item includes `path`. |
+| `verify` | `checksPath`, `reportsPath`, `reportPath`, `taskPath` (when `--task` is used), and `results[].definitionPath`. |
+| `check` | Findings include `path` when tied to a file, plus `reportPath` and `next` (`command`, `path`). |
+| `sync` | `foundationPath`, `skillRoots`, `inSyncPaths`, `skillActions[]`/`conflicts[]` with `sourcePath`, `targetPath`, and `paths`, and `entryActions[].path`. |
+| `init` | `foundationPath`, `directories`, path lists for `created`/`updated`/`preserved`, `conflicts[].path`, `seededSkills`/`existingSkills` paths, and `reportPath`. |
 
 ## Exit codes
 
@@ -591,6 +619,17 @@ The project is implemented with Python 3.11+, Typer, Rich, Pydantic, PyYAML,
 and Questionary. The CLI is in `src/loam/cli/`; core logic, discovery,
 validation, tasks, verification, and skill synchronization live in
 `src/loam/core/`; starter content and manifests live in `src/loam/templates/`.
+
+## Documentation website
+
+The CLI, the documentation, and the website are separate. User-facing docs live in [`docs/`](docs/) as Markdown plus [`docs/docs.json`](docs/docs.json). The React app in [`website/`](website/) only renders that source. Changing a page does not require a React change, and the Python package does not import the website.
+
+```bash
+pnpm --dir website install
+pnpm --dir website dev
+pnpm --dir website run docs:check
+pnpm --dir website build
+```
 
 ## License
 

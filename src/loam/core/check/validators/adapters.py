@@ -162,6 +162,7 @@ def _check_skill_consistency(ctx: CheckContext) -> list[Finding]:
                     "info",
                     "AGENT_SINGLE_SKILL_ROOT",
                     "Only one skill root is enabled; cross-root mirroring checks are skipped.",
+                    path=f"{layout.FOUNDATION_DIR}/{layout.FOUNDATION_FILE}",
                 )
             )
         return findings

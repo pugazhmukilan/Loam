@@ -12,6 +12,8 @@ def error_dict(error: LoamError) -> dict[str, Any]:
     data: dict[str, Any] = {"code": error.code, "message": error.message}
     if error.hint is not None:
         data["hint"] = error.hint
+    if error.path is not None:
+        data["path"] = error.path
     return data
 
 

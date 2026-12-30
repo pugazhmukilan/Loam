@@ -127,7 +127,7 @@ TASK_EPILOG = """\
 TASK_CREATE_SHORT_HELP = "Create a new task in the backlog or active folder."
 TASK_CREATE_HELP = """\
 [loam.section]What it does[/]
-Allocates the next task ID, renders a task template in [loam.path].loam/tasks/[/], updates the feature index when features are provided, and prints the new task ID and location. By default tasks start in backlog with priority medium. Use [loam.option]--light[/] for a smaller task document.
+Allocates the next task ID, renders a task template in [loam.path].loam/tasks/[/], updates the feature index when features are provided, and prints the new task ID and location. By default tasks start in backlog with priority medium. Use [loam.option]--light[/] for a smaller task document. Use [loam.option]--acceptance-criteria[/] to seed the Acceptance Criteria section with checkable definitions of done; repeat the option or pass multiple lines for more than one criterion.
 
 [loam.section]When to use it[/]
 - When new work needs to be tracked before implementation starts.
@@ -135,13 +135,13 @@ Allocates the next task ID, renders a task template in [loam.path].loam/tasks/[/
 - When you need a task that immediately starts as active.
 
 [loam.section]How agents use it[/]
-Agents create tasks for requested work that is not already tracked, then read the returned task document and fill in scope, acceptance criteria, and verification notes. Agents pass [loam.option]--feature[/] once per related feature so task and feature context stay linked. Task creation never starts implementation by itself.
+Agents create tasks for requested work that is not already tracked, then read the returned task document and fill in scope, acceptance criteria, and verification notes. Pass [loam.option]--acceptance-criteria[/] when the definition of done is already known so the task carries it from creation. Agents pass [loam.option]--feature[/] once per related feature so task and feature context stay linked. Task creation never starts implementation by itself.
 
-After creating a task, read it with `loam task show ID`, define its acceptance criteria and verification, then move it to active when work begins.
+After creating a task, read it with `loam task show ID`, complete any missing acceptance criteria and verification notes, then move it to active when work begins.
 """
 
 TASK_CREATE_EPILOG = """\
-[loam.example]loam task create --title "Add login validation"[/]
+[loam.example]loam task create --title "Add login validation" --acceptance-criteria "Invalid tokens are rejected"[/]
 [loam.example]loam task create --title "Fix token refresh" --priority high --status active[/]
 [loam.example]loam task create --title "Document API" --feature FEAT-001 --light[/]
 """
@@ -213,7 +213,7 @@ TASK_UPDATE_EPILOG = """\
 VERIFY_SHORT_HELP = "Run configured verification checks and record evidence."
 VERIFY_HELP = """\
 [loam.section]What it does[/]
-Runs verification checks defined in [loam.path].loam/verification/checks.yaml[/], captures commands, exit codes, timing, and output according to strategy, and writes a report under [loam.path].loam/reports/verification/[/]. With [loam.option]--task[/], selects checks applicable to that task and appends a concise evidence entry to the task document. Evidence records real results, including failures.
+Runs verification checks defined in [loam.path].loam/verification/checks.yaml[/], captures commands, exit codes, timing, and output according to strategy, and writes a report under [loam.path].loam/verification/reports/[/]. With [loam.option]--task[/], selects the checks listed in that task's frontmatter `checks` list (or all enabled checks when the list is empty) and appends a concise evidence entry to the task document. Evidence records real results, including failures.
 
 [loam.section]When to use it[/]
 - Before marking a task or feature complete.
@@ -259,7 +259,10 @@ SYNC_EPILOG = """\
 """
 
 CWD_HELP = "Project directory to work in. Defaults to the current directory."
-JSON_HELP = "Print machine-readable JSON in a single envelope. Recommended for scripts and agents."
+JSON_HELP = (
+    "Print machine-readable JSON in a single envelope. Payloads include "
+    "project-relative paths and next-step hints. Recommended for scripts and agents."
+)
 VERSION_HELP = "Show the LOAM version and exit."
 HELP_OPTION_HELP = "Show this help message and exit."
 
@@ -284,6 +287,7 @@ TASK_CREATE_OPTIONS = {
     "title": "Task title. If omitted, the task is created with a placeholder title to edit later.",
     "priority": "Priority level: low, medium, high, or critical. Defaults to medium.",
     "status": "Initial status: backlog or active. Defaults to backlog.",
+    "acceptance_criteria": "Acceptance criterion for the task's Acceptance Criteria section. Repeat the option or pass multiple lines for more than one criterion.",
     "feature": "Feature ID to link, such as FEAT-001. Repeat the option to link multiple features.",
     "light": "Use the lightweight task template with fewer sections.",
 }

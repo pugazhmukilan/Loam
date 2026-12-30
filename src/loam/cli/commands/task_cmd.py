@@ -32,13 +32,30 @@ from loam.cli.help_text import (
 from loam.cli.output.json_out import emit_json, error_dict
 from loam.core import layout
 from loam.core.errors import LoamError
+from loam.core.paths import foundation_rel
 from loam.core.tasks.store import (
+    TaskRecord,
     create_task,
     list_tasks,
     show_task,
+    task_detail,
     task_json_item,
     update_task,
 )
+
+
+def _task_next(record: TaskRecord) -> dict[str, str]:
+    if record.status in ("active", "blocked"):
+        return {
+            "command": f"loam verify --task {record.id}",
+            "path": foundation_rel(layout.CHECKS_FILE),
+        }
+    if record.status == "completed":
+        return {"command": "loam status", "path": ".loam/state/current-state.md"}
+    return {
+        "command": f"loam task update {record.id} --status active",
+        "path": record.relative_path,
+    }
 
 
 def _fail(command: str, use_json: bool, exc: LoamError) -> None:
@@ -93,6 +110,12 @@ def task_app_factory() -> typer.Typer:
         status: str = typer.Option(
             "backlog", "--status", metavar="STATUS", help=TASK_CREATE_OPTIONS["status"]
         ),
+        acceptance_criteria: list[str] | None = typer.Option(
+            None,
+            "--acceptance-criteria",
+            metavar="TEXT",
+            help=TASK_CREATE_OPTIONS["acceptance_criteria"],
+        ),
         feature: list[str] | None = typer.Option(
             None, "--feature", metavar="FEATURE", help=TASK_CREATE_OPTIONS["feature"]
         ),
@@ -110,6 +133,7 @@ def task_app_factory() -> typer.Typer:
                 status=status,
                 priority=priority,
                 features=feature,
+                acceptance_criteria=acceptance_criteria,
                 light=light,
             )
         except LoamError as exc:
@@ -120,12 +144,13 @@ def task_app_factory() -> typer.Typer:
             return
         sections = layout.TASK_SECTIONS_LIGHT if light else layout.TASK_SECTIONS_DEFAULT
         if use_json:
-            data = task_json_item(record)
+            data = task_detail(root, record)
             data.update(
                 {
                     "warnings": warnings,
                     "sections": list(sections),
                     "nextStep": f"Review and complete {record.relative_path}",
+                    "next": _task_next(record),
                 }
             )
             emit_json("task create", 0, data=data)
@@ -206,15 +231,15 @@ def task_app_factory() -> typer.Typer:
             _unexpected("task show", use_json, exc)
             return
         if use_json:
-            emit_json(
-                "task show",
-                0,
-                data={
-                    "path": record.relative_path,
+            data = task_detail(root, record)
+            data.update(
+                {
                     "meta": record.meta,
                     "body": record.body,
-                },
+                    "next": _task_next(record),
+                }
             )
+            emit_json("task show", 0, data=data)
         else:
             ui.render_task_show(record, project_name=root.name or str(root))
         raise typer.Exit(code=0)
@@ -267,8 +292,9 @@ def task_app_factory() -> typer.Typer:
             _unexpected("task update", use_json, exc)
             return
         if use_json:
-            data: dict[str, Any] = task_json_item(after)
-            data["previous"] = task_json_item(before)
+            data: dict[str, Any] = task_detail(root, after)
+            data["previous"] = task_detail(root, before)
+            data["next"] = _task_next(after)
             emit_json("task update", 0, data=data)
         else:
             ui.render_task_updated(before, after, project_name=root.name or str(root))

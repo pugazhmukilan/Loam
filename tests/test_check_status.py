@@ -122,7 +122,10 @@ def test_status_counts_and_feature_summary(initialized: Path) -> None:
     assert code == 0
     code, payload = invoke_json(initialized, "status")
     data = payload["data"]
-    assert data["features"] == {"maps": 1, "needsUpdate": 1}
+    assert data["features"]["maps"] == 1
+    assert data["features"]["needsUpdate"] == 1
+    assert data["features"]["path"] == ".loam/features"
+    assert data["features"]["indexPath"] == ".loam/features/feature-index.md"
     assert data["tasks"]["backlog"] == 1
     assert data["tasks"]["active"] == 1
 

@@ -18,6 +18,12 @@ def foundation_path(root: Path, relative: str) -> Path:
     return loam_dir(root) / relative
 
 
+def foundation_rel(relative: str) -> str:
+    if relative in ("", "."):
+        return layout.FOUNDATION_DIR
+    return f"{layout.FOUNDATION_DIR}/{relative}"
+
+
 def find_project_root(start: Path) -> Path | None:
     current = start.resolve()
     if current.is_file():

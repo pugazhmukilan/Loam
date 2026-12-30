@@ -23,6 +23,7 @@ from loam.core.errors import LoamError
 from loam.core.init.apply import InitResult, apply_init_plan
 from loam.core.init.plan import InitPlan, build_init_plan
 from loam.core.init.run import run_init
+from loam.core.paths import foundation_rel
 
 
 def _init_data(result: InitResult) -> dict[str, Any]:
@@ -32,6 +33,8 @@ def _init_data(result: InitResult) -> dict[str, Any]:
         "dryRun": result.dry_run,
         "enabledAgents": result.enabled_agents,
         "skillRoots": result.skill_roots,
+        "foundationPath": foundation_rel(layout.FOUNDATION_FILE),
+        "directories": list(result.directories),
         "discovery": {
             "projectName": discovery.project_name,
             "hasStructure": discovery.has_structure,
@@ -113,6 +116,7 @@ def register(app: typer.Typer) -> None:
                 {
                     "code": "INIT_CONFLICT",
                     "message": f"{item.path}: {item.message or 'existing file differs'}",
+                    "path": item.path,
                 }
                 for item in result.conflicts
             ]

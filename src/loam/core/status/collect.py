@@ -10,7 +10,7 @@ from loam.core.config.load import load_foundation, load_project
 from loam.core.errors import FrontmatterError
 from loam.core.fs.safe_write import read_text_exact
 from loam.core.markdown.frontmatter import parse_document
-from loam.core.paths import foundation_path, loam_dir
+from loam.core.paths import foundation_path, foundation_rel, loam_dir
 from loam.core.reports.writer import latest_report
 
 _CONTEXT_LABELS = {
@@ -27,9 +27,15 @@ class ContextStatus:
     file: str
     label: str
     status: str
+    path: str
 
     def to_dict(self) -> dict[str, str]:
-        return {"file": self.file, "label": self.label, "status": self.status}
+        return {
+            "file": self.file,
+            "label": self.label,
+            "status": self.status,
+            "path": self.path,
+        }
 
 
 @dataclass
@@ -64,19 +70,27 @@ class StatusReport:
     next_action: str | None = None
     last_handoff: str | None = None
     counts: dict[str, int] = field(default_factory=dict)
+    entrypoints: list[dict[str, str]] = field(default_factory=list)
+    next_step: dict[str, str | None] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "root": self.root,
-            "project": {"name": self.project_name, "description": self.description},
+            "project": {
+                "name": self.project_name,
+                "description": self.description,
+                "path": foundation_rel(layout.PROJECT_FILE),
+            },
             "foundation": {
                 "health": self.health,
                 "version": self.foundation_version,
                 "initializedAt": self.initialized_at,
                 "updatedAt": self.updated_at,
+                "path": foundation_rel(layout.FOUNDATION_FILE),
             },
             "agents": {
                 "enabled": self.enabled_agents,
+                "entrypoints": self.entrypoints,
                 "skillRoots": self.skill_roots,
             },
             "discovery": {
@@ -89,18 +103,27 @@ class StatusReport:
                 "active": self.tasks_active,
                 "blocked": self.tasks_blocked,
                 "completed": self.tasks_completed,
+                "path": foundation_rel(layout.TASKS_DIR),
+                "templatesPath": foundation_rel(layout.TASK_TEMPLATES_DIR),
             },
             "features": {
                 "maps": self.feature_maps,
                 "needsUpdate": self.features_needs_update,
+                "path": foundation_rel(layout.FEATURES_DIR),
+                "indexPath": foundation_rel(layout.FEATURE_INDEX),
+                "mapsPath": foundation_rel(layout.FEATURE_MAPS_DIR),
             },
             "verification": {
                 "lastResult": self.last_verification,
                 "reportPath": self.latest_verification_report,
+                "checksPath": foundation_rel(layout.CHECKS_FILE),
+                "strategyPath": foundation_rel(layout.VERIFICATION_STRATEGY),
+                "reportsPath": foundation_rel(layout.VERIFY_REPORTS_DIR),
             },
             "integrity": {
                 "lastCheck": self.last_check,
                 "reportPath": self.latest_check_report,
+                "reportsPath": foundation_rel(layout.VALIDATION_REPORTS_DIR),
             },
             "attention": self.attention,
             "current": {
@@ -109,12 +132,20 @@ class StatusReport:
                 "blockers": self.blockers,
                 "nextAction": self.next_action,
                 "lastHandoff": self.last_handoff,
+                "statePath": foundation_rel(f"{layout.STATE_DIR}/current-state.md"),
+                "handoffsPath": foundation_rel(layout.STATE_HANDOFFS_DIR),
             },
             "reports": {
                 "latestInitialization": self.latest_init_report,
                 "latestVerification": self.latest_verification_report,
                 "latestValidation": self.latest_check_report,
+                "directories": {
+                    "initialization": foundation_rel(layout.INIT_REPORTS_DIR),
+                    "verification": foundation_rel(layout.VERIFY_REPORTS_DIR),
+                    "validation": foundation_rel(layout.VALIDATION_REPORTS_DIR),
+                },
             },
+            "next": self.next_step,
             "counts": self.counts,
         }
 
@@ -138,6 +169,7 @@ def _context_statuses(root: Path) -> list[ContextStatus]:
                 file=file_name,
                 label=_CONTEXT_LABELS.get(file_name, file_name),
                 status=value,
+                path=foundation_rel(f"{layout.CONTEXT_DIR}/{file_name}"),
             )
         )
     return statuses
@@ -319,6 +351,28 @@ def collect_status(root: Path) -> StatusReport:
         if isinstance(blockers_value, list)
         else []
     )
+    entrypoints = [
+        {"agent": "agents", "path": foundation.foundation.layout.agentsFile},
+        *[
+            {"agent": entry.agent, "path": entry.path}
+            for entry in foundation.adapters.entrypoints
+        ],
+    ]
+    if task_counts["blocked"] > 0:
+        next_step: dict[str, str | None] = {
+            "command": "loam task list --status blocked",
+            "path": foundation_rel(f"{layout.TASKS_DIR}/active"),
+        }
+    elif (verify_result or "").lower() == "failed":
+        next_step = {
+            "command": "loam verify",
+            "path": foundation_rel(layout.CHECKS_FILE),
+        }
+    else:
+        next_step = {
+            "command": "loam task list",
+            "path": foundation_rel(layout.TASKS_DIR),
+        }
     return StatusReport(
         root=str(root),
         project_name=project.project.name,
@@ -354,4 +408,6 @@ def collect_status(root: Path) -> StatusReport:
         ),
         last_handoff=handoff,
         counts=counts,
+        entrypoints=entrypoints,
+        next_step=next_step,
     )

@@ -11,12 +11,14 @@ class LoamError(Exception):
         *,
         hint: str | None = None,
         exit_code: int = 2,
+        path: str | None = None,
     ) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
         self.hint = hint
         self.exit_code = exit_code
+        self.path = path
 
 
 class TemplateError(LoamError):
@@ -26,4 +28,6 @@ class TemplateError(LoamError):
 
 class FrontmatterError(LoamError):
     def __init__(self, message: str, *, path: str | None = None) -> None:
-        super().__init__("FRONTMATTER_INVALID", message, hint=path, exit_code=1)
+        super().__init__(
+            "FRONTMATTER_INVALID", message, hint=path, exit_code=1, path=path
+        )

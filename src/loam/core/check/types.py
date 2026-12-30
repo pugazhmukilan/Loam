@@ -4,8 +4,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from loam.core import layout
 from loam.core.config.schema import ChecksConfig, FoundationConfig, ProjectConfig
 from loam.core.errors import LoamError
+from loam.core.paths import foundation_rel
 
 Severity = Literal["error", "warning", "info"]
 
@@ -113,6 +115,13 @@ class CheckReport:
         return 1 if self.errors else 0
 
     def to_dict(self) -> dict[str, Any]:
+        if self.status == "failed":
+            next_step = {"command": "loam check", "path": self.report_path}
+        else:
+            next_step = {
+                "command": "loam verify",
+                "path": foundation_rel(layout.CHECKS_FILE),
+            }
         return {
             "status": self.status,
             "checkedAt": self.checked_at,
@@ -123,4 +132,5 @@ class CheckReport:
                 "info": len(self.infos),
             },
             "categories": [category.to_dict() for category in self.categories],
+            "next": next_step,
         }

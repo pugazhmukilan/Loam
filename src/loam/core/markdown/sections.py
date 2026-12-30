@@ -45,6 +45,30 @@ def section_has_content(text: str, heading: str) -> bool:
     return False
 
 
+def replace_section(text: str, heading: str, content: str) -> str:
+    nl = _newline(text)
+    lines = text.splitlines(keepends=True)
+    found = _find_section(lines, heading)
+    body = content.strip("\r\n")
+    if found is None:
+        base = text
+        if base and not base.endswith(("\n", "\r\n")):
+            base += nl
+        if base:
+            base += nl
+        if not body:
+            return base + f"## {heading}{nl}"
+        return base + f"## {heading}{nl}{nl}{body}{nl}"
+    start, end = found
+    has_next = end < len(lines)
+    if body:
+        block = [f"{nl}{body}{nl}{nl}"] if has_next else [f"{nl}{body}{nl}"]
+    else:
+        block = [nl] if has_next else []
+    lines[start + 1 : end] = block
+    return "".join(lines)
+
+
 def append_to_section(text: str, heading: str, entry: str) -> str:
     nl = _newline(text)
     lines = text.splitlines(keepends=True)

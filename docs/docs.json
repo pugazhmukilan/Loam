@@ -1,0 +1,128 @@
+{
+  "title": "LOAM Documentation",
+  "defaultPage": "getting-started/introduction",
+  "sections": [
+    {
+      "title": "Getting Started",
+      "pages": [
+        {
+          "title": "Introduction",
+          "path": "getting-started/introduction"
+        },
+        {
+          "title": "Installation",
+          "path": "getting-started/installation"
+        },
+        {
+          "title": "Quick Start",
+          "path": "getting-started/quick-start"
+        }
+      ]
+    },
+    {
+      "title": "Concepts",
+      "pages": [
+        {
+          "title": "Harness Engineering",
+          "path": "concepts/harness-engineering"
+        },
+        {
+          "title": "Architecture",
+          "path": "concepts/architecture"
+        },
+        {
+          "title": "Core Concepts",
+          "path": "concepts/core-concepts"
+        }
+      ]
+    },
+    {
+      "title": "CLI Reference",
+      "pages": [
+        {
+          "title": "Overview",
+          "path": "cli/overview"
+        },
+        {
+          "title": "Init",
+          "path": "cli/init"
+        },
+        {
+          "title": "Status",
+          "path": "cli/status"
+        },
+        {
+          "title": "Task",
+          "path": "cli/task"
+        },
+        {
+          "title": "Check",
+          "path": "cli/check"
+        },
+        {
+          "title": "Verify",
+          "path": "cli/verify"
+        },
+        {
+          "title": "Sync",
+          "path": "cli/sync"
+        },
+        {
+          "title": "Help",
+          "path": "cli/help"
+        }
+      ]
+    },
+    {
+      "title": "Configuration",
+      "pages": [
+        {
+          "title": "Overview",
+          "path": "configuration/overview"
+        },
+        {
+          "title": "Project Config",
+          "path": "configuration/project-config"
+        },
+        {
+          "title": "Verification Checks",
+          "path": "configuration/verification-checks"
+        }
+      ]
+    },
+    {
+      "title": "Guides",
+      "pages": [
+        {
+          "title": "Project Discovery",
+          "path": "guides/project-discovery"
+        },
+        {
+          "title": "Project Maintenance",
+          "path": "guides/project-maintenance"
+        },
+        {
+          "title": "Verification",
+          "path": "guides/verification"
+        }
+      ]
+    },
+    {
+      "title": "Development",
+      "pages": [
+        {
+          "title": "Development Setup",
+          "path": "development/development-setup"
+        },
+        {
+          "title": "Contributing",
+          "path": "development/contributing"
+        },
+        {
+          "title": "Documentation Site",
+          "path": "development/documentation-site"
+        }
+      ]
+    }
+  ]
+}
