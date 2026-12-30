@@ -1,9 +1,24 @@
 [project]
-name = "loam"
+name = "loam-foundation"
 dynamic = ["version"]
 description = "Building the foundation for agent-driven software development."
 readme = "README.md"
 requires-python = ">=3.11"
+authors = [{ name = "Pugazh Mukilan" }]
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["ai", "agents", "cli", "documentation", "verification"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Software Development :: Quality Assurance",
+]
 dependencies = [
   "typer>=0.12",
   "rich>=13",
@@ -14,6 +29,10 @@ dependencies = [
 
 [project.scripts]
 loam = "loam.cli:main"
+
+[project.urls]
+Repository = "https://github.com/pugazhmukilan/Loam"
+Issues = "https://github.com/pugazhmukilan/Loam/issues"
 
 [build-system]
 requires = ["hatchling"]

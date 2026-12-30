@@ -11,6 +11,6 @@ TAGLINE = "Building the foundation for agent-driven software development."
 
 def package_version() -> str:
     try:
-        return metadata.version("loam")
+        return metadata.version("loam-foundation")
     except metadata.PackageNotFoundError:
         return __version__

@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Install the LOAM CLI from a source checkout with uv or pip.
+description: Install the LOAM CLI from PyPI or a source checkout with uv or pip.
 ---
 
 # Installation
@@ -8,6 +8,31 @@ description: Install the LOAM CLI from a source checkout with uv or pip.
 LOAM requires Python 3.11 or newer. Git is optional. When Git is available, LOAM can detect the repository and `loam verify --changed` can select checks from changed files.
 
 The CLI and this documentation website are separate. Installing LOAM does not install or run the website.
+
+## Install from PyPI
+
+```bash
+pip install loam-foundation
+loam --version
+```
+
+The distribution name on PyPI is `loam-foundation`. It installs the `loam` command and the `loam` Python package.
+
+To install the CLI in an isolated environment so it is available globally without changing a project environment:
+
+```bash
+pipx install loam-foundation
+# or
+uv tool install loam-foundation
+```
+
+Upgrade an existing install with the matching command:
+
+```bash
+pip install --upgrade loam-foundation
+pipx upgrade loam-foundation
+uv tool upgrade loam-foundation
+```
 
 ## From a source checkout with uv
 
@@ -18,7 +43,7 @@ uv run loam --version
 
 `uv sync` creates the project environment and installs the CLI plus development tools used by the test suite.
 
-## With pip
+## From a source checkout with pip
 
 ```bash
 pip install -e .

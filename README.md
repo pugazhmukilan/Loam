@@ -108,6 +108,24 @@ Requirements:
 - Git is optional, but enables repository detection and `--changed` verify
   selection.
 
+Install from PyPI:
+
+```bash
+pip install loam-foundation
+loam --version
+```
+
+The PyPI distribution is named `loam-foundation`; it installs the `loam`
+command and the `loam` Python package.
+
+For an isolated global CLI install:
+
+```bash
+pipx install loam-foundation
+# or
+uv tool install loam-foundation
+```
+
 From a source checkout with [`uv`](https://docs.astral.sh/uv/):
 
 ```bash
@@ -115,7 +133,7 @@ uv sync
 uv run loam --version
 ```
 
-Or install the package into the current environment:
+Or install a source checkout in editable mode into the current environment:
 
 ```bash
 pip install -e .
