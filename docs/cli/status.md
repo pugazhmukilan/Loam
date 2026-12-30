@@ -84,20 +84,20 @@ loam status
 ```text
 ◆  loam status · my-project
 │
-◇  Foundation
+●  Foundation
 │  ● healthy
 │
-◇  Discovery
+●  Discovery
 │  Project overview     pending
 │  Architecture         pending
 │  Conventions          pending
 │  Constraints          pending
 │  Glossary             pending
 │
-◇  Tasks
+●  Tasks
 │  1 backlog · 0 active · 1 blocked · 0 done
 │
-◇  Verification
+●  Verification
 │  ○ not run
 │
 ◆  Next  loam task list --status blocked
@@ -110,7 +110,7 @@ Uninitialized project:
 ```text
 ◆  loam status · my-project
 │
-◇  Foundation
+●  Foundation
 │  ● not initialized
 │
 ◆  Next  loam init

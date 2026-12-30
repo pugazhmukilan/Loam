@@ -60,10 +60,10 @@ loam init
 ```text
 ◆  loam init · my-project
 │
-◇  Scanning project
+●  Scanning project
 │  unknown · no VCS · no agent files
 │
-◇  Creating foundation
+●  Creating foundation
 │  + config (1 new)             + instructions (6 new)
 │  + context (6 new)            + state (4 new)
 │  + tasks (2 new)              + features (2 new)
@@ -72,7 +72,7 @@ loam init
 │  + reports (dir)              + skills (22 new)
 │  + agent entry (2 new)
 │
-◇  Discovery
+●  Discovery
 │  Project overview     pending
 │  Conventions          pending
 │  Architecture         pending
@@ -91,10 +91,10 @@ loam init --dry-run --agents claude,codex
 ```text
 ◆  loam init · my-project
 │
-◇  Scanning project
+●  Scanning project
 │  unknown · no VCS · no agent files
 │
-◇  Would create
+●  Would create
 │  Mode        fresh
 │  Agents      claude, codex
 │  Skill roots .agents/skills · .claude/skills
@@ -111,7 +111,7 @@ loam init --dry-run --agents claude,codex
 │  ○ reports (dir)              ○ skills (22 new)
 │  ○ agent entry (2 new)
 │
-◇  Discovery
+●  Discovery
 │  Project overview     pending
 │  Conventions          pending
 │  Architecture         pending

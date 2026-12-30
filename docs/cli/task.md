@@ -103,7 +103,7 @@ Example output:
 ```text
 ◆  loam task create · my-project
 │
-◇  Task created
+●  Task created
 │  TASK-001  Add login validation
 │  status backlog · priority high · .loam/tasks/backlog/TASK-001.md · 13
 │  sections
@@ -147,7 +147,7 @@ loam task list --status blocked
 ```text
 ◆  loam task list · my-project
 │
-◇  Blocked
+●  Blocked
 │  TASK-001  Add login validation · high · 2026-12-30T06:09:52Z
 │
 ◆  1 tasks
@@ -182,13 +182,13 @@ loam task show TASK-001
 ```text
 ◆  loam task show · my-project
 │
-◇  Task
+●  Task
 │  TASK-001  Add login validation
 │  Status    backlog
 │  Priority  high
 │  Location  .loam/tasks/backlog/TASK-001.md
 │
-◇  Acceptance Criteria
+●  Acceptance Criteria
 │  ○ Invalid tokens are rejected with 401
 │  ○ Valid tokens still succeed
 │
@@ -241,7 +241,7 @@ loam task update TASK-001 --status active
 ```text
 ◆  loam task update · my-project
 │
-◇  Task updated
+●  Task updated
 │  TASK-001  Add login validation
 │  status  backlog -> active
 │  location  .loam/tasks/backlog/TASK-001.md -> .loam/tasks/active/TASK-001.md

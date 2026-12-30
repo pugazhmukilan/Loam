@@ -24,8 +24,9 @@ from loam.core.verify.runner import VerifyReport, failure_output_lines
 
 ACCENT = "#BF40BF"
 ACCENT_LIGHT = "#E29BE2"
-TEXT = "#D6D6DA"
-MUTED = "#7C7C86"
+TEXT = "#ECE8EE"
+MUTED = "#B4AAB9"
+RAIL = "#3F3440"
 SUCCESS = "#5FD38A"
 WARNING = "#E5C04B"
 ERROR = "#F0646E"
@@ -85,34 +86,38 @@ def _is_light_terminal() -> bool:
 
 def build_theme(*, light: bool | None = None) -> Theme:
     light_terminal = _is_light_terminal() if light is None else light
-    heading = "bold default" if light_terminal else "bold white"
+    heading = "bold default" if light_terminal else f"bold {TEXT}"
     text = "default" if light_terminal else TEXT
+    muted = "#5D5460" if light_terminal else MUTED
+    accent_light = "#9E259E" if light_terminal else ACCENT_LIGHT
+    rail = "#C9BFCB" if light_terminal else RAIL
     return Theme(
         {
             "loam.accent": f"bold {ACCENT}",
-            "loam.accent.light": ACCENT_LIGHT,
+            "loam.accent.light": accent_light,
             "loam.accent.shadow": ACCENT_SHADOW,
             "loam.heading": heading,
             "loam.body": text,
             "loam.text": text,
-            "loam.muted": MUTED,
+            "loam.muted": muted,
+            "loam.rail": rail,
             "loam.success": SUCCESS,
             "loam.warning": WARNING,
             "loam.error": ERROR,
             "loam.brand": f"bold {ACCENT}",
             "loam.title": f"bold {ACCENT}",
-            "loam.section": f"bold {ACCENT}",
-            "loam.label": f"bold {ACCENT}",
-            "loam.accent.text": ACCENT_LIGHT,
-            "loam.command": f"bold {ACCENT}",
-            "loam.option": f"bold {ACCENT}",
-            "loam.argument": ACCENT_LIGHT,
-            "loam.path": ACCENT_LIGHT,
-            "loam.value": "default",
-            "loam.border": ACCENT,
-            "loam.example": ACCENT_LIGHT,
-            "loam.info": ACCENT_LIGHT,
-            "loam.usage": ACCENT_LIGHT,
+            "loam.section": heading,
+            "loam.label": heading,
+            "loam.accent.text": accent_light,
+            "loam.command": heading,
+            "loam.option": heading,
+            "loam.argument": accent_light,
+            "loam.path": accent_light,
+            "loam.value": text,
+            "loam.border": accent_light,
+            "loam.example": accent_light,
+            "loam.info": accent_light,
+            "loam.usage": accent_light,
             "loam.pending": WARNING,
             "loam.passed": SUCCESS,
         }
@@ -286,10 +291,10 @@ class Rail:
         return _assemble((" ", None), (self.glyph(char), "loam.accent"), ("  ", None))
 
     def _rail_prefix(self) -> Text:
-        return _assemble((" ", None), (self.glyph("│"), "loam.accent"), ("  ", None))
+        return _assemble((" ", None), (self.glyph("│"), "loam.rail"), ("  ", None))
 
     def gap(self) -> None:
-        self._print(_assemble((" ", None), (self.glyph("│"), "loam.accent")))
+        self._print(_assemble((" ", None), (self.glyph("│"), "loam.rail")))
         self._last_was_gap = True
 
     def _ensure_gap(self) -> None:
@@ -311,7 +316,7 @@ class Rail:
     def step(self, title: str) -> None:
         self._ensure_gap()
         content = Text(self.text(title), style="loam.heading")
-        self._print_prefixed(self._node_prefix("◇"), content)
+        self._print_prefixed(self._node_prefix("●"), content)
         self._last_was_gap = False
 
     def line(
@@ -344,8 +349,8 @@ class Rail:
         self,
         rows: Sequence[tuple[str | Text, str | Text]],
         *,
-        label_style: str = "loam.accent",
-        value_style: str = "loam.text",
+        label_style: str = "loam.heading",
+        value_style: str = "loam.muted",
         gap: int = 2,
     ) -> None:
         if not rows:
@@ -388,33 +393,39 @@ class Rail:
 
     def checklist(
         self,
-        items: Sequence[tuple[str, str, str]],
+        items: Sequence[tuple[str, str, str, str]],
         *,
         columns: int = 3,
     ) -> None:
         rendered: list[tuple[str, Text]] = []
-        for marker, label, style in items:
+        for marker, label, style, detail in items:
+            label_text = self.text(label)
+            detail_text = self.text(detail) if detail else ""
             text = _assemble(
                 (self.glyph(marker), style),
                 (" ", None),
-                (self.text(label), style),
+                (label_text, "loam.text"),
             )
-            rendered.append((label, text))
+            if detail_text:
+                text.append(" ")
+                text.append(f"({detail_text})", style="loam.muted")
+            visible = label_text + (f" ({detail_text})" if detail_text else "")
+            rendered.append((visible, text))
         if self.width < 80 or columns <= 1:
             for _label, text in rendered:
                 self.line(text)
             return
-        label_width = max((len(label) for label, _ in rendered), default=0) + 4
+        label_width = max((len(visible) for visible, _ in rendered), default=0) + 4
         rows: list[Text] = []
         for index in range(0, len(rendered), columns):
             chunk = rendered[index : index + columns]
             line = Text()
-            for offset, (label, text) in enumerate(chunk):
+            for offset, (visible, text) in enumerate(chunk):
                 if offset:
                     line.append("  ")
                 line.append_text(text)
                 if offset < columns - 1 and offset < len(chunk) - 1:
-                    line.append(" " * max(0, label_width - len(label)))
+                    line.append(" " * max(0, label_width - len(visible)))
             rows.append(line)
         for row in rows:
             self.line(row)
@@ -518,21 +529,24 @@ def render_root_screen() -> None:
         [
             ("init", "Set up .loam/ in this project"),
             ("status", "See where the project stands"),
-        ]
+        ],
+        label_style="loam.accent",
     )
     rail.step("Daily work")
     rail.columns(
         [
             ("task", "Create, list and update tasks"),
             ("verify", "Run project checks and record evidence"),
-        ]
+        ],
+        label_style="loam.accent",
     )
     rail.step("Maintain")
     rail.columns(
         [
             ("check", "Validate the foundation"),
             ("sync", "Mirror skills across agents"),
-        ]
+        ],
+        label_style="loam.accent",
     )
     closing = _assemble(
         ("loam", "loam.accent"),
@@ -588,7 +602,10 @@ def render_command_help(
     rail.columns(option_rows)
     if commands:
         rail.step("Commands")
-        rail.columns([(name, description) for name, description in commands])
+        rail.columns(
+            [(name, description) for name, description in commands],
+            label_style="loam.accent",
+        )
     rail.step("Examples")
     if examples:
         width = max((len(command) for command, _ in examples), default=0)
@@ -655,12 +672,13 @@ def _discovery_init_rows(
     discovery: DiscoveryResult, rail: Rail
 ) -> list[tuple[str, Text]]:
     overview = "discovered" if discovery.has_structure else "pending"
-    overview_style = "loam.success" if discovery.has_structure else "loam.warning"
+    overview_style = "loam.success" if discovery.has_structure else "loam.muted"
     conventions = "partial" if discovery.ecosystems else "pending"
+    conventions_style = "loam.warning" if discovery.ecosystems else "loam.muted"
     return [
         ("Project overview", Text(rail.text(overview), style=overview_style)),
-        ("Conventions", Text(rail.text(conventions), style="loam.warning")),
-        ("Architecture", Text(rail.text("pending"), style="loam.warning")),
+        ("Conventions", Text(rail.text(conventions), style=conventions_style)),
+        ("Architecture", Text(rail.text("pending"), style="loam.muted")),
     ]
 
 
@@ -670,7 +688,7 @@ def init_start(rail: Rail, project_name: str, discovery: DiscoveryResult) -> Non
     languages = ", ".join(item.id for item in discovery.ecosystems) or "unknown"
     vcs = "git" if discovery.git.is_repo else "no VCS"
     agents = ", ".join(discovery.existing_agent_files) or "no agent files"
-    rail.line(rail.text(f"{languages} · {vcs} · {agents}"))
+    rail.line(rail.text(f"{languages} · {vcs} · {agents}"), style="loam.muted")
 
 
 def _questionary_style(rail: Rail) -> Any:
@@ -926,11 +944,11 @@ def _render_module_checklist(
             line = _assemble(
                 (rail.glyph(marker), style),
                 (" ", None),
-                (rail.text(label), style),
+                (rail.text(label), "loam.text"),
             )
             if detail:
-                line.append("  ")
-                line.append_text(Text(rail.text(detail), style="loam.muted"))
+                line.append(" ")
+                line.append_text(Text(f"({rail.text(detail)})", style="loam.muted"))
             rail.line(line)
             for reason in reasons:
                 rail.line("  " + reason, style="loam.muted")
@@ -939,8 +957,9 @@ def _render_module_checklist(
             [
                 (
                     marker,
-                    f"{label} ({detail})" if detail else label,
+                    label,
                     style,
+                    detail,
                 )
                 for marker, label, style, _reasons, detail in entries
             ],
@@ -1108,7 +1127,7 @@ def _status_context_status(status: str) -> tuple[str, str]:
         return "discovered", "loam.success"
     if lowered == "partial":
         return "partial", "loam.warning"
-    return "pending", "loam.warning"
+    return "pending", "loam.muted"
 
 
 def suggested_next_command(initialized: bool, report: StatusReport | None) -> str:
@@ -1166,7 +1185,7 @@ def render_status(report: StatusReport) -> None:
         label = _STATUS_CONTEXT_LABELS.get(item.label, item.label)
         prefix = f"{rail.glyph('✓')} " if style == "loam.success" else ""
         rows.append((label, Text(rail.text(prefix + display_status), style=style)))
-    rail.columns(rows, label_style="loam.text", gap=5)
+    rail.columns(rows, label_style="loam.heading", gap=5)
     rail.step("Tasks")
     rail.line(
         rail.text(
@@ -1224,7 +1243,7 @@ def render_check(report: CheckReport, *, project_name: str) -> None:
                     _assemble(
                         (rail.glyph("✗"), "loam.error"),
                         (" ", None),
-                        (category.display_name, "loam.error"),
+                        (category.display_name, "loam.heading"),
                     )
                 )
                 first = category.errors[0]
@@ -1236,13 +1255,16 @@ def render_check(report: CheckReport, *, project_name: str) -> None:
                     _assemble(
                         (rail.glyph("✓"), "loam.success"),
                         (" ", None),
-                        (category.display_name, "loam.text"),
+                        (category.display_name, "loam.heading"),
                     )
                 )
     else:
         passed = len(report.categories)
         rail.checklist(
-            [(rail.glyph("✓"), category.display_name, "loam.success") for category in report.categories],
+            [
+                (rail.glyph("✓"), category.display_name, "loam.success", "")
+                for category in report.categories
+            ],
             columns=2,
         )
     findings = [
@@ -1489,14 +1511,15 @@ def render_task_created(
         _assemble(
             (record.id, "loam.accent"),
             ("  ", None),
-            (record.title, "loam.text"),
+            (record.title, "loam.heading"),
         )
     )
     rail.line(
         rail.text(
             f"status {record.status} · priority {record.priority} · "
             f"{record.relative_path} · {len(sections)} sections"
-        )
+        ),
+        style="loam.muted",
     )
     if warnings:
         rail.step("Warnings")
@@ -1625,7 +1648,7 @@ def render_task_show(record: TaskRecord, *, project_name: str) -> None:
     raw_checks = record.meta.get("checks") or []
     if isinstance(raw_checks, list) and raw_checks:
         rows.append(("Checks", ", ".join(str(item) for item in raw_checks)))
-    rail.columns(rows, label_style="loam.muted", value_style="loam.text", gap=2)
+    rail.columns(rows, label_style="loam.heading", value_style="loam.text", gap=2)
     sections = _task_body_sections(record.body)
     if sections:
         for title, lines in sections:
@@ -1662,7 +1685,7 @@ def render_task_updated(
         _assemble(
             (after.id, "loam.accent"),
             ("  ", None),
-            (after.title, "loam.text"),
+            (after.title, "loam.heading"),
         )
     )
     changes: list[tuple[str, str, str]] = []

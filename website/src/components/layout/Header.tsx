@@ -28,9 +28,9 @@ export function Header() {
           </nav>
         ) : (
           <nav className="header-nav" aria-label="Primary">
-            <NavLink to="/" end className="header-nav-link">
+            <a href="/" className="header-nav-link">
               Home
-            </NavLink>
+            </a>
           </nav>
         )}
         <div className="header-actions">

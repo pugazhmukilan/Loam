@@ -182,13 +182,13 @@ loam verify
 ```text
 ◆  loam verify · my-project
 │
-◇  Checks
+●  Checks
 │  ✓ Unit tests  passed
 │  ✓ Linting  passed
 │  ○ Build  skipped
 │    disabled
 │
-◇  Summary
+●  Summary
 │  2 executed · 2 passed · 0 failed · 1 skipped · 0.1s
 │
 ◆  Verification passed
@@ -205,7 +205,7 @@ loam verify --task TASK-001
 ```text
 ◆  loam verify · my-project
 │
-◇  Checks
+●  Checks
 │  Task  TASK-001
 │  Scope  task
 │  ○ Unit tests  skipped
@@ -214,7 +214,7 @@ loam verify --task TASK-001
 │  ○ Build  skipped
 │    disabled
 │
-◇  Summary
+●  Summary
 │  1 executed · 1 passed · 0 failed · 2 skipped · 0.1s
 │
 ◆  Verification passed

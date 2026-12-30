@@ -43,7 +43,7 @@ loam help verify
 ```text
 ◆  loam help verify
 │
-◇  What it does
+●  What it does
 │  Runs verification checks defined in .loam/verification/checks.yaml, captures
 │  commands, exit codes, timing, and output according to strategy, and writes a
 │  report under .loam/verification/reports/. With --task, selects the checks
@@ -51,13 +51,13 @@ loam help verify
 │  the list is empty) and appends a concise evidence entry to the task document.
 │  Evidence records real results, including failures.
 │
-◇  When to use it
+●  When to use it
 │  · Before marking a task or feature complete.
 │  · After code or configuration changes that need validation.
 │  · For a targeted check with --task.
 │  · For changed files only with --changed and optionally --base.
 │
-◇  How agents use it
+●  How agents use it
 │  Agents read task acceptance criteria and .loam/verification/strategy.md, run
 │  loam verify --task ID, inspect failed checks and failure output, fix
 │  problems, and rerun. Agents must not claim a check was run unless it appears
@@ -80,14 +80,14 @@ loam verify --help
 ◆  loam verify [options]
 │  Run configured verification checks and record evidence.
 │
-◇  Options
+●  Options
 │  --task ID   Select checks for a task and record evidence
 │  --changed   Run checks for changed files
 │  --base REF  Base ref for --changed
 │  --json      Print machine-readable JSON
 │  --help, -h  Show this help and exit
 │
-◇  Examples
+●  Examples
 │  loam verify
 │  loam verify --task TASK-001
 │  loam verify --changed --base main

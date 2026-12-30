@@ -48,7 +48,9 @@
 
 /* Shared by the home screen section links (Workflow/Commands/Files) and the
    docs page Home button so every header nav button looks identical. */
-.header-nav-link {
+.header-nav a.header-nav-link,
+.header-nav a.header-nav-link:visited,
+.header-nav a.header-nav-link:focus {
   display: inline-flex;
   align-items: center;
   padding: 0.35rem 0.65rem;
@@ -63,8 +65,8 @@
   text-decoration: none;
 }
 
-.header-nav-link:hover,
-.header-nav-link.active {
+.header-nav a.header-nav-link:hover,
+.header-nav a.header-nav-link.active {
   color: var(--header-nav-link-hover);
   background: var(--header-nav-link-hover-bg);
   text-decoration: none;

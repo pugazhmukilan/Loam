@@ -62,10 +62,10 @@ loam sync --check
 ```text
 ◆  loam sync · my-project
 │
-◇  Mode
+●  Mode
 │  check (no files written)
 │
-◇  Skills
+●  Skills
 │  11 in sync
 │
 ◆  Skills in sync
@@ -79,7 +79,7 @@ loam sync
 ```text
 ◆  loam sync · my-project
 │
-◇  Skills
+●  Skills
 │  11 in sync
 │
 ◆  Already in sync
@@ -97,13 +97,13 @@ loam sync --check
 ```text
 ◆  loam sync · my-project
 │
-◇  Mode
+●  Mode
 │  check (no files written)
 │
-◇  Skills
+●  Skills
 │  10 in sync
 │
-◇  Pending actions
+●  Pending actions
 │  ○ copy code-review  agents -> claude (agents side changed)
 │
 ◆  Sync changes pending
@@ -119,10 +119,10 @@ loam sync
 ```text
 ◆  loam sync · my-project
 │
-◇  Skills
+●  Skills
 │  10 in sync
 │
-◇  Actions
+●  Actions
 │  · copy code-review  agents -> claude (agents side changed)
 │
 ◆  Skills synced
@@ -140,13 +140,13 @@ loam sync --check
 ```text
 ◆  loam sync · my-project
 │
-◇  Mode
+●  Mode
 │  check (no files written)
 │
-◇  Skills
+●  Skills
 │  10 in sync
 │
-◇  Conflicts
+●  Conflicts
 │  ✗ code-review
 │  both skill roots changed differently
 │
@@ -163,10 +163,10 @@ loam sync --prefer agents
 ```text
 ◆  loam sync · my-project
 │
-◇  Skills
+●  Skills
 │  10 in sync
 │
-◇  Actions
+●  Actions
 │  · copy code-review  agents -> claude (resolved by --prefer agents)
 │
 ◆  Skills synced

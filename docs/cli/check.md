@@ -82,20 +82,20 @@ loam check
 ```text
 ◆  loam check · my-project
 │
-◇  Categories
+●  Categories
 │  ✓ Structure                   ✓ Configuration
 │  ✓ Instruction References      ✓ Agent Integration
 │  ✓ Task Documents              ✓ Feature Maps
 │  ✓ Skills                      ✓ Workflows
 │  ✓ Documentation
 │
-◇  Issues (7)
+●  Issues (7)
 │  ○ [VERIFICATION_NOT_CONFIGURED] Verification is not marked as configured in
 │    project.yaml (verification.configured: false).
 │  ○ [DISCOVERY_PENDING] Architecture documentation is pending
 │    (context/architecture.md)
 │
-◇  Summary
+●  Summary
 │  9 passed · 0 failed · 7 warnings
 │
 ◆  Check passed
@@ -112,7 +112,7 @@ A task references a feature id that is not in `feature-index.md`:
 ```text
 ◆  loam check · my-project
 │
-◇  Categories
+●  Categories
 │  ✓ Structure
 │  ✓ Configuration
 │  ✓ Instruction References
@@ -125,7 +125,7 @@ A task references a feature id that is not in `feature-index.md`:
 │  ✓ Workflows
 │  ✓ Documentation
 │
-◇  Issues (8)
+●  Issues (8)
 │  ○ [VERIFICATION_NOT_CONFIGURED] Verification is not marked as configured in
 │    project.yaml (verification.configured: false).
 │  ○ [VERIFICATION_NO_CHECKS] No verification checks are configured in
@@ -138,7 +138,7 @@ A task references a feature id that is not in `feature-index.md`:
 │  ○ [DISCOVERY_PENDING] Architecture documentation is pending
 │    (context/architecture.md)
 │
-◇  Summary
+●  Summary
 │  8 passed · 1 failed · 7 warnings
 │
 ◆  Check failed
