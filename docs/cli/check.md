@@ -55,13 +55,13 @@ loam check [--json]
 | --- | --- |
 | Structure | Required foundation files and directories exist. |
 | Configuration | `foundation.yaml`, `project.yaml`, and `checks.yaml` load and match their schemas. |
-| Instruction References | Linked instruction and reference files exist. |
+| Instruction References | Required foundation references and linked instruction and reference files exist. |
 | Agent Integration | Agent entry blocks, enabled adapters, entrypoints, and skill roots are consistent. |
 | Task Documents | Task frontmatter, required sections, IDs, feature references, and status/folder placement. |
 | Feature Maps | Feature index entries, map files, IDs, and links are consistent. |
 | Skills | Skill files, folders, and required structure are valid. |
 | Workflows | Workflow documents are valid and reference existing files. |
-| Documentation | Documentation links, indexes, headings, pending markers, and feature-index consistency. |
+| Documentation | Documentation links, documentation index, duplicate headings, context frontmatter, and pending markers. |
 
 ## Status, check, and verify compared
 
@@ -103,7 +103,7 @@ loam check
     Next    loam status
 ```
 
-Warnings (`○`) are listed but do not fail the run. The command exits `0` and `status` can report `healthy` if there are no attention items.
+Warnings (`○`) are listed but do not fail the run. The command exits `0` and `status` can report `healthy` if there are no attention items. The issue list above is abbreviated: a fresh foundation reports seven warnings—both verification setup warnings plus pending markers for architecture, constraints, conventions, glossary, and project overview.
 
 ## Example: failing check
 
@@ -146,7 +146,7 @@ A task references a feature id that is not in `feature-index.md`:
     Next    loam check
 ```
 
-Errors (`✗`) show code, message, path, and hint. The command exits `1`, and `status` health becomes `needs attention` until the issue is fixed and `check` passes again.
+Errors (`✗`) show code, message, path, and hint. The command exits `1`, and `status` health becomes `needs attention` until the issue is fixed and `check` passes again. The issue list above is also abbreviated: the full run reports eight findings—seven warnings plus the single error.
 
 ## Report and JSON output
 

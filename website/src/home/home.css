@@ -117,12 +117,69 @@
   line-height: 1.65;
 }
 
+.hero-install {
+  max-width: 32rem;
+  margin-top: 1.35rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.hero-install-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.55rem;
+}
+
+.hero-install-label {
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-install-link {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.hero-install-link:hover {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.hero-install-command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hero-install-command > code {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  margin-top: 1.5rem;
+  margin-top: 0.9rem;
 }
 
 .hero-docs-btn {
@@ -141,28 +198,12 @@
   filter: brightness(1.12);
 }
 
-.hero-source-btn {
-  min-height: 2.75rem;
-  padding: 0.55rem 1.15rem;
-  border-color: var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--foreground);
-  font-weight: 600;
-}
-
-.hero-source-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent-text);
-  text-decoration: none;
-}
-
 .copy-command {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
-  margin-top: 1.1rem;
+  margin-top: 0.8rem;
   font-family: var(--font-mono);
   font-size: 0.9rem;
 }
@@ -190,11 +231,6 @@
 
 .copy-command-btn:hover {
   border-color: var(--accent);
-}
-
-.install-hint {
-  color: var(--muted);
-  font-size: 0.8rem;
 }
 
 /* Terminal */

@@ -64,8 +64,9 @@ loam help verify
 │  in verification output or a report. Task evidence is appended even when
 │  checks fail so the history is truthful.
 │
-│  Exit code is 0 when selected checks pass, 1 when a check fails or times out,
-│  and 2 when verification cannot run. Use --json for structured results.
+│  Exit code is 0 when selected checks pass, 1 when a check fails, errors, or
+│  times out, and 2 when verification cannot run. Use --json for structured
+│  results.
 │
 ◆  loam verify --help
 ```

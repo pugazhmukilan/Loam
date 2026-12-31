@@ -171,6 +171,8 @@ Runs every check with `enabled: true`. Checks with `enabled: false` appear as `s
 | `timeout` | Command exceeded its timeout; the process tree was killed. |
 | `skipped` | Check was disabled or not selected for the current scope. |
 
+The human view and JSON use `skipped`; the Markdown report table renders skipped checks as `Not Required`.
+
 ## Human output
 
 Passing example:

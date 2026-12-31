@@ -50,7 +50,7 @@ loam verify --changed --base main
 - `loam verify` runs every enabled check.
 - `loam verify --task TASK-001` runs the enabled checks listed in the task's frontmatter `checks:` list; if that list is empty, it runs all enabled checks. It also appends an evidence entry to the task.
 - `loam verify --changed` runs enabled checks whose `appliesTo` patterns match files changed in Git, plus checks without `appliesTo`.
-- `--base REF` compares against that Git ref instead of local changes.
+- `--base REF` compares the working tree against that Git ref (plus untracked files) and implies `--changed`.
 
 Reports are written to `.loam/verification/reports/`. With `--task`, evidence is appended even when checks fail.
 
@@ -64,7 +64,7 @@ loam task update TASK-001 --status completed
 
 If evidence is missing, the update is refused. `--force` bypasses that guard and should be used only when a person explicitly asks for it.
 
-Exit code `1` means a selected check failed or timed out. Fix the project and run `verify` again. Exit code `2` means verification did not run, which is different from a failed test.
+Exit code `1` means a selected check failed, errored, or timed out. Fix the project and run `verify` again. Exit code `2` means verification did not run, which is different from a failed test.
 
 ## Related documentation
 

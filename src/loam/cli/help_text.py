@@ -88,7 +88,7 @@ Runs deterministic validation across the foundation: structure, configuration, i
 [loam.section]How agents use it[/]
 Agents run `loam check` to catch broken references, misplaced task files, missing instructions, and skill drift. They read the issue codes and paths, fix the reported problems, and rerun check until it passes. Check is read-only apart from writing its report and does not modify foundation content.
 
-Exit code is 0 when validation passes and 1 when issues are found.
+Exit code is 0 when validation passes (warnings and info do not fail) and 1 when validation errors are found.
 """
 
 CHECK_EPILOG = """\
@@ -127,7 +127,7 @@ TASK_EPILOG = """\
 TASK_CREATE_SHORT_HELP = "Create a new task in the backlog or active folder."
 TASK_CREATE_HELP = """\
 [loam.section]What it does[/]
-Allocates the next task ID, renders a task template in [loam.path].loam/tasks/[/], updates the feature index when features are provided, and prints the new task ID and location. By default tasks start in backlog with priority medium. Use [loam.option]--light[/] for a smaller task document. Use [loam.option]--acceptance-criteria[/] to seed the Acceptance Criteria section with checkable definitions of done; repeat the option or pass multiple lines for more than one criterion.
+Allocates the next task ID, renders a task template in [loam.path].loam/tasks/[/], warns when a [loam.option]--feature[/] ID is missing from the feature index, and prints the new task ID and location. By default tasks start in backlog with priority medium. Use [loam.option]--light[/] for a smaller task document. Use [loam.option]--acceptance-criteria[/] to seed the Acceptance Criteria section with checkable definitions of done; repeat the option or pass multiple lines for more than one criterion.
 
 [loam.section]When to use it[/]
 - When new work needs to be tracked before implementation starts.
@@ -190,7 +190,7 @@ TASK_SHOW_EPILOG = """\
 TASK_UPDATE_SHORT_HELP = "Update task fields, features, or move it between statuses."
 TASK_UPDATE_HELP = """\
 [loam.section]What it does[/]
-Updates a task's title, priority, status, or feature links and moves the task file to the correct folder when its status changes. Status changes update timestamps and completion metadata. Completing a task is guarded: an active or blocked task must have verification evidence before it moves to completed, unless [loam.option]--force[/] is used. Feature operations use `add:ID` and `remove:ID` and update the feature index.
+Updates a task's title, priority, status, or feature links and moves the task file to the correct folder when its status changes. Status changes update the task's `updated` timestamp. Completing a task is guarded: an active or blocked task must have verification evidence before it moves to completed, unless [loam.option]--force[/] is used. Feature operations use `add:ID` and `remove:ID` and update task frontmatter only; they do not edit the feature index. Run `loam check` to validate feature references.
 
 [loam.section]When to use it[/]
 - To mark a task active when work begins, blocked when waiting, or completed.
@@ -224,7 +224,7 @@ Runs verification checks defined in [loam.path].loam/verification/checks.yaml[/]
 [loam.section]How agents use it[/]
 Agents read task acceptance criteria and [loam.path].loam/verification/strategy.md[/], run `loam verify --task ID`, inspect failed checks and failure output, fix problems, and rerun. Agents must not claim a check was run unless it appears in verification output or a report. Task evidence is appended even when checks fail so the history is truthful.
 
-Exit code is 0 when selected checks pass, 1 when a check fails or times out, and 2 when verification cannot run. Use [loam.option]--json[/] for structured results.
+Exit code is 0 when selected checks pass, 1 when a check fails, errors, or times out, and 2 when verification cannot run. Use [loam.option]--json[/] for structured results.
 """
 
 VERIFY_EPILOG = """\
@@ -269,13 +269,13 @@ HELP_OPTION_HELP = "Show this help message and exit."
 INIT_OPTIONS = {
     "dry_run": "Plan and report what would change without writing files.",
     "merge_agents": "Merge LOAM guidance into an existing AGENTS.md instead of reporting a conflict.",
-    "agents": "Comma-separated agents to enable: claude, codex, copilot, opencode, or all. Defaults to claude,codex,copilot,opencode.",
+    "agents": "Comma-separated agents to enable: claude, codex, copilot, opencode, or all. Fresh and resume runs default to all four; reconcile keeps existing agents and adds any listed.",
 }
 
 VERIFY_OPTIONS = {
     "task": "Run checks applicable to this task ID and append evidence to the task.",
     "changed": "Run only checks applicable to files changed in git.",
-    "base": "Git base ref used with --changed. Defaults to the repository merge base behavior.",
+    "base": "Git base ref for changed-file selection; implies --changed. If omitted, uses local working-tree changes.",
 }
 
 SYNC_OPTIONS = {

@@ -24,13 +24,13 @@ The default template includes requirement, outcome, scope, context, acceptance c
 
 ## Features
 
-Feature maps live under `.loam/features/`. Ids use the `FEAT` prefix by default, for example `FEAT-001`. Tasks can link to one or more features. `loam task create --feature` and `loam task update --feature` keep the feature index aligned with those links.
+Feature maps live under `.loam/features/`. Ids use the `FEAT` prefix by default, for example `FEAT-001`. Tasks can link to one or more features. `loam task create --feature` warns when an ID is missing from the feature index, while `loam task update --feature` records the link in task frontmatter only. Neither command edits `feature-index.md`; run `loam check` to validate feature links.
 
 Feature statuses used by the foundation are `draft`, `current`, `needs-update`, and `deprecated`.
 
 ## Agents and skill roots
 
-`loam init --agents` accepts `claude`, `codex`, `copilot`, `opencode`, or `all`. The default is all four.
+`loam init --agents` accepts `claude`, `codex`, `copilot`, `opencode`, or `all`. Fresh and resume runs default to all four; during reconcile, omitting the flag preserves the current agents and passing it adds agents.
 
 | Agent | Entry file | Skill root |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ When both Claude and another agent are enabled, LOAM keeps both skill roots. `lo
 
 Checks are declared in `.loam/verification/checks.yaml`. `loam verify` runs the selected checks, captures the command, exit code, duration, and output, and writes a report under `.loam/verification/reports/`. With `--task`, it also appends an evidence entry to the task file.
 
-Result statuses are `passed`, `failed`, `error`, `timeout`, and `skipped`. A check that does not apply to the selection is reported as not required.
+Result statuses are `passed`, `failed`, `error`, `timeout`, and `skipped`. A check that does not apply to the selection is recorded as `skipped`; the Markdown report table labels it `Not Required`.
 
 ## Read-only versus writing commands
 

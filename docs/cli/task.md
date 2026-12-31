@@ -112,7 +112,7 @@ Example output:
     Next    loam task show TASK-001
 ```
 
-The output shows the allocated id, status, priority, file path, and number of template sections. `Next` points to the command that reads the new task. Use `--json` to get the same fields as structured data, including `featurePaths` and `next`.
+The output shows the allocated id, status, priority, file path, and number of template sections. In the human output, `Next` points to `loam task show TASK-001`. With `--json`, `next` is status-aware: a backlog task points to `loam task update TASK-001 --status active`, active or blocked tasks point to `loam verify --task TASK-001`, and completed tasks point to `loam status`. The JSON payload also includes `featurePaths`.
 
 ## loam task list
 
@@ -225,12 +225,14 @@ An active or blocked task cannot move to `completed` without verification eviden
 ### How update works step by step
 
 1. Find the task by id using the same lookup as `task show`.
-2. Validate requested changes: non-empty title, valid priority, valid status, and valid `--feature add:ID` / `remove:ID` operations.
+2. Validate requested changes: non-empty title, valid priority, valid status, and valid `--feature add:ID` / `remove:ID` operation syntax.
 3. Fail with `TASK_NO_CHANGES` if no change option was provided.
 4. If moving to `completed` without `--force`, require completion evidence; otherwise fail with `COMPLETION_BLOCKED`.
 5. Rewrite frontmatter with the changes and refreshed `updated` timestamp.
 6. Compute the target folder from the resulting status. If the folder changes, write the new file exclusively and then remove the old file; if the destination exists, fail with `TASK_DESTINATION_EXISTS`.
 7. Return the before/after task details; JSON output includes both plus `next`.
+
+Feature operations change only the task's frontmatter `features:` list. `task update` does not edit `feature-index.md` or validate unknown feature IDs; run `loam check` to catch unknown feature references.
 
 Example:
 

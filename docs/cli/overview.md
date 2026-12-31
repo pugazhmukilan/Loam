@@ -53,7 +53,7 @@ These commands answer different questions. They are not interchangeable.
 | --- | --- | --- | --- | --- |
 | Where am I, and what should I do next? | `loam status` | Config, context docs, tasks, state, and the latest report results | Nothing | No, apart from an uninitialized project |
 | Is the foundation valid and internally consistent? | `loam check` | Foundation structure, config, tasks, features, skills, workflows, docs, and agent integration | `.loam/reports/validation/check-*.md` | Yes, exit `1` when errors are found |
-| Did the configured project checks actually pass? | `loam verify` | `.loam/verification/checks.yaml` and the selected task or changed files | `.loam/verification/reports/verify-*.md` and task evidence | Yes, exit `1` on failed or timed-out checks |
+| Did the configured project checks actually pass? | `loam verify` | `.loam/verification/checks.yaml` and the selected task or changed files | `.loam/verification/reports/verify-*.md` and task evidence | Yes, exit `1` on failed, errored, or timed-out checks |
 
 - **`status` is a read-only orientation summary.** It reports health from the newest check report, task and feature counts, discovery status, the last verification result, attention items, and one suggested next command. It never runs validation, and health is `unchecked` until `loam check` has written a report.
 - **`check` is foundation validation.** It runs the built-in validators, prints findings with codes and paths, and writes a validation report. It does not run tests or your configured verification commands and it does not fix files.
@@ -101,7 +101,7 @@ Payloads are location-aware: file and directory references carry project-relativ
 | Code | Meaning |
 | --- | --- |
 | `0` | Success, or no failures and no pending work for that command. |
-| `1` | Conflicts, validation failures, failed or timed-out verification, or pending work under `sync --check`. |
+| `1` | Conflicts, validation failures, failed, errored, or timed-out verification, or pending work under `sync --check`. |
 | `2` | Usage error, invalid configuration, or another structured LOAM error. |
 
 Command pages note the cases that differ, such as `verify` using `2` when verification cannot run.

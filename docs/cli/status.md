@@ -47,7 +47,7 @@ loam status [--json]
 | Section | What it means |
 | --- | --- |
 | Foundation | Health: `healthy`, `unchecked`, `needs attention`, or `not initialized`. |
-| Discovery | Status of each context document (`pending`, `partial`, `complete`, etc.). |
+| Discovery | Status of each context document (`pending`, `partial`, or `discovered`; `discovered` is the display label for `status: complete`). |
 | Tasks | Counts: backlog, active, blocked, completed (`done`). Blocked tasks live in `active/`. |
 | Verification | Last verification result: `not run`, `last run passed`, or `last run failed`. |
 | Next | One suggested next command. |

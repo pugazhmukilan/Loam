@@ -21,7 +21,7 @@ loam init [--dry-run] [--merge-agents] [--agents LIST] [--json]
 | --- | --- | --- |
 | `--dry-run` | Builds the full plan and prints what would change without writing files or prompting. | `loam init --dry-run` |
 | `--merge-agents` | Merges LOAM guidance into an existing `AGENTS.md` instead of reporting a conflict. Existing user content is preserved. | `loam init --merge-agents` |
-| `--agents LIST` | Comma-separated agents to enable: `claude`, `codex`, `copilot`, `opencode`, or `all`. Defaults to all four. | `loam init --agents claude,codex` |
+| `--agents LIST` | Comma-separated agents to enable: `claude`, `codex`, `copilot`, `opencode`, or `all`. Fresh and resume runs default to all four; during reconcile, omitting the flag preserves current agents and passing it adds to them. | `loam init --agents claude,codex` |
 | `--json` | Prints one machine-readable JSON envelope instead of the terminal layout. | `loam init --json` |
 | `--help` | Shows the short option summary. | `loam init --help` |
 
@@ -70,7 +70,7 @@ loam init
 │  + workflows (9 new)          + verification (2 new)
 │  + documentation (3 new)      + tools (1 new)
 │  + reports (dir)              + skills (22 new)
-│  + agent entry (2 new)
+│  + agent entry (3 new)
 │
 ●  Discovery
 │  Project overview     pending
@@ -131,7 +131,8 @@ loam init --agents claude,codex
 - `codex` and `opencode` use `.agents/skills/`.
 - `copilot` enables `.github/copilot-instructions.md`.
 - `--agents all` enables all four agents and both skill roots.
-- Omitting `--agents` is the same as `all`.
+- On a fresh or resume run, omitting `--agents` is the same as `all`.
+- During `reconcile`, omitting `--agents` keeps the currently enabled agents, and passing `--agents` adds to them. The flag cannot disable an already enabled agent.
 
 ## What happens to existing files
 

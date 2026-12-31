@@ -15,6 +15,7 @@ export const TAGLINE = 'Building the foundation for agent-driven software develo
 export const VERSION = '0.1.0' // src/loam/__init__.py
 export const LICENSE = 'MIT' // LICENSE
 export const REPO_URL = 'https://github.com/pugazhmukilan/Loam' // git remote origin
+export const PYPI_URL = 'https://pypi.org/project/loam-foundation/' // published package
 export const FIRST_COMMAND = 'loam init --dry-run' // README quick start; src/loam/cli/commands/init_cmd.py
 export const INSTALL_HINT = 'pip install loam-foundation' // PyPI distribution; installs the loam CLI
 

@@ -72,6 +72,15 @@
   text-decoration: none;
 }
 
+.header-nav a.header-nav-link-external {
+  padding-inline: 0.55rem;
+}
+
+.header-nav-link-external > span {
+  margin-left: 0.2rem;
+  font-size: 0.8em;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -695,6 +704,12 @@ kbd {
     z-index: 34;
     border: 0;
     background: rgb(17 19 21 / 40%);
+  }
+}
+
+@media (max-width: 860px) {
+  .header-nav a.header-nav-link-section {
+    display: none;
   }
 }
 

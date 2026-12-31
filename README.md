@@ -235,14 +235,18 @@ and skills) and seeds starter files. It also writes:
 | --- | --- |
 | `--dry-run` | Build and show the complete plan without writing anything. Never prompts. |
 | `--merge-agents` | Merge LOAM guidance into an existing `AGENTS.md` instead of reporting a conflict. Existing user content is preserved. |
-| `--agents LIST` | Comma-separated agents to enable: `claude`, `codex`, `copilot`, `opencode`, or `all`. Defaults to all four. |
+| `--agents LIST` | Comma-separated agents to enable: `claude`, `codex`, `copilot`, `opencode`, or `all`. Fresh and resume runs default to all four; during reconcile, omitting the flag preserves current agents and passing it adds to them. |
 | `--json` | Print a machine-readable result envelope. |
+
+On a reconcile run, `--agents` only adds agents; it does not disable an already enabled agent.
 
 Safe initialization behavior:
 
 - Existing matching files stay unchanged.
-- Existing files with different content are reported as conflicts and are not
-  overwritten.
+- Differing files inside `.loam/` are preserved during reconcile/resume instead
+  of being overwritten.
+- A differing root `AGENTS.md` is reported as a conflict unless merged or
+  handled interactively.
 - Managed blocks in `CLAUDE.md` and Copilot instructions are updated without
   removing surrounding user content.
 - Re-running `init` is safe and resumes missing foundation files.
@@ -381,18 +385,19 @@ according to the configured timeout, and writes a verification report under
 | --- | --- |
 | `--task ID` | Select enabled checks listed in the task's frontmatter `checks:` list (all enabled checks when the list is empty) and append an evidence entry to the task document. |
 | `--changed` | Select enabled checks whose `appliesTo` patterns match files changed in git, plus checks without `appliesTo`. |
-| `--base REF` | Git base ref used with `--changed`. |
+| `--base REF` | Git base ref for changed-file selection; implies `--changed`. |
 | `--json` | Print machine-readable results. |
 
 `--task` cannot be combined with `--changed` or `--base`.
 
 Results use these statuses: `passed`, `failed`, `error`, `timeout`, and
-`skipped` (shown as `Not Required` when a check does not apply).
+`skipped`. The human view and JSON use `skipped`; the Markdown report table
+labels skipped checks `Not Required`.
 
 Evidence is appended to the task even when checks fail, so history stays
-truthful. Exit code is `0` when selected checks pass, `1` when a check fails or
-times out, and `2` when verification cannot run (for example, no enabled checks
-or invalid task selection).
+truthful. Exit code is `0` when selected checks pass, `1` when a check fails,
+errors, or times out, and `2` when verification cannot run (for example, no
+enabled checks or invalid task selection).
 
 ```bash
 loam verify
@@ -513,8 +518,9 @@ fills them in. LOAM does not invent facts it did not discover.
 
 ## Agent support
 
-`--agents` accepts `claude`, `codex`, `copilot`, `opencode`, or `all`. The
-default is all four.
+`--agents` accepts `claude`, `codex`, `copilot`, `opencode`, or `all`. Fresh and
+resume runs default to all four; on reconcile, omitting the flag preserves the
+currently enabled agents and passing it adds to them.
 
 | Agent | Entry file | Skill root |
 | --- | --- | --- |
@@ -606,7 +612,7 @@ the configured skill roots. Additions are backward-compatible.
 | Code | Meaning |
 | --- | --- |
 | `0` | Success, or no failures/pending work for that command. |
-| `1` | Conflicts, validation failures, failed/timeout verification, or pending work under `sync --check`. |
+| `1` | Conflicts, validation failures, failed, errored, or timed-out verification, or pending work under `sync --check`. |
 | `2` | Usage error, invalid configuration, or another structured LOAM error. |
 
 ## Terminal behavior

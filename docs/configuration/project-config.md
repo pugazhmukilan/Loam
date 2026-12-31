@@ -21,7 +21,7 @@ This file is the managed description of the installed foundation.
 | `settings.output.color` | Color mode. The default is `auto`. |
 | `assets` | Path, asset id, edit policy, and checksum for managed starter files. |
 
-Do not invent new agent names in this file. Enabled agents are `claude`, `codex`, `copilot`, and `opencode`, chosen at `loam init --agents`.
+Do not invent new agent names in this file. Enabled agents are `claude`, `codex`, `copilot`, and `opencode`, chosen at `loam init --agents` or preserved from the existing foundation during reconcile.
 
 ## project.yaml
 

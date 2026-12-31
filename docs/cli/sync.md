@@ -43,7 +43,8 @@ Notes:
    - Skill exists on one side only and has no baseline → new skill, copy to the other side.
    - Skill deleted on one side and unchanged on the other → propagate the deletion.
    - Both sides changed differently, or both exist with different content and no baseline → conflict (`both skill roots changed differently`).
-   - Hashes equal → in sync (baseline is recorded if missing/stale).
+   - Hashes equal and the baseline matches → in sync.
+   - Hashes equal but the baseline is missing or stale → a `record` action queues a baseline update. `--check` reports it as pending and exits `1`; a writing `sync` records the baseline.
 5. **Plan entry-file actions.** For each enabled agent, compare its entry file/managed block with what LOAM expects. Missing or stale managed blocks are queued for refresh.
 6. **Decide mode.**
    - With `--check`: return the plan without writing. Exit `1` if any skill actions, conflicts, or entry actions are pending; otherwise exit `0`.
