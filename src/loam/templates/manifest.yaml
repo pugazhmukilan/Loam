@@ -513,6 +513,15 @@ assets:
   editPolicy: user-editable
   required: true
   module: skills
+- id: skill-verification-references-quality-checks-md
+  source: skills/verification/references/quality-checks.md
+  target: skills/verification/references/quality-checks.md
+  root: skills
+  category: foundation
+  strategy: copy
+  editPolicy: user-editable
+  required: true
+  module: skills
 - id: skill-verification-references-verification-workflow-md
   source: skills/verification/references/verification-workflow.md
   target: skills/verification/references/verification-workflow.md

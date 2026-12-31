@@ -14,6 +14,7 @@ from loam.core.config.schema import (
     ProjectVerification,
 )
 from loam.core.discovery.types import DiscoveryResult
+from loam.core.init.check_candidates import collect_check_candidates
 from loam.core.markdown.frontmatter import dump_frontmatter
 
 
@@ -201,19 +202,24 @@ def render_checks_yaml(discovery: DiscoveryResult) -> str:
         "checks": [],
     }
     text = str(yaml.safe_dump(base, sort_keys=False, allow_unicode=True))
-    if discovery.scripts:
+    candidates = collect_check_candidates(discovery)
+    if candidates:
         lines = [
             "",
             "# Detected command candidates (disabled until validated by the developer):",
         ]
-        for script in discovery.scripts:
-            level = script.suggested_level or "static-analysis"
+        for candidate in candidates:
             lines.append("#")
-            lines.append(f"# Candidate from {script.source}: script `{script.name}`")
-            lines.append(f"# - id: {script.name}")
-            lines.append(f"#   name: {script.name}")
-            lines.append(f"#   level: {level}")
-            lines.append(f"#   command: {json.dumps(script.command)}")
+            label = f": {candidate.label}" if candidate.label else ""
+            lines.append(f"# Candidate from {candidate.source}{label}")
+            lines.append(f"# - id: {candidate.id}")
+            lines.append(f"#   name: {candidate.name}")
+            lines.append(f"#   level: {candidate.level}")
+            lines.append(f"#   command: {json.dumps(candidate.command)}")
             lines.append("#   enabled: false")
+            if candidate.applies_to:
+                lines.append("#   appliesTo:")
+                for pattern in candidate.applies_to:
+                    lines.append(f"#     - {json.dumps(pattern)}")
         text = text + "\n".join(lines) + "\n"
     return text

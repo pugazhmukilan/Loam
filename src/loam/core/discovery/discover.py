@@ -31,6 +31,7 @@ _FORMATTER_MARKERS = (
     "prettier.config.cjs",
     "ruff.toml",
     ".ruff.toml",
+    ".rustfmt.toml",
     ".clang-format",
 )
 _LINTER_MARKERS = (
@@ -45,6 +46,7 @@ _LINTER_MARKERS = (
     ".pylintrc",
     ".golangci.yml",
     "clippy.toml",
+    "analysis_options.yaml",
 )
 _TYPECHECKER_MARKERS = (
     "tsconfig.json",

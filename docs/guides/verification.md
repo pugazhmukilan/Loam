@@ -13,7 +13,13 @@ LOAM verification is a record of commands that ran. It is not a claim an agent a
 
 ## Set up checks
 
-Edit `.loam/verification/checks.yaml`. Init creates it with `checks: []` and commented examples/candidates. To make verification usable:
+`loam init` is deterministic and never enables checks. It creates `.loam/verification/checks.yaml` with `checks: []` and, when project signals exist, commented candidates with a level, exact command, and `appliesTo` globs.
+
+- **Empty or unstructured project:** no candidates are written. The verification skill asks whether lint/format/type-check checks are wanted and which tool the project uses.
+- **Existing project with tooling:** candidates are written disabled. The verification skill proposes the concrete commands and asks the user before enabling anything. Declining leaves them disabled.
+- **User approval:** enable only check-only commands (for example `ruff check .`, `ruff format --check .`, `eslint .`, `prettier --check .`, `tsc --noEmit`), validate that the tool launches, set `verification.configured: true`, then run `loam verify`.
+
+Project tool configuration files such as `ruff.toml`, `eslint.config.*`, `.prettierrc`, and `tsconfig.json` define the rules. LOAM reads their presence as evidence and never edits them. To configure manually, edit `.loam/verification/checks.yaml`:
 
 1. Add or uncomment checks you trust.
 2. Set `enabled: true` on each check to run.

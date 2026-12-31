@@ -24,7 +24,7 @@ Use this reference to choose and execute verification scope consistently.
 
 ## Rules
 
-- If no checks are enabled, `loam verify` exits with a configuration error. Report it and ask the developer to configure and validate checks; do not substitute an unverified claim of success.
+- If no checks are enabled, `loam verify` exits with a configuration error. Follow [quality-check setup](quality-checks.md) to ask the developer whether to enable detected candidates or add checks; do not substitute an unverified claim of success.
 - If `--changed` finds no changed files, only baseline checks run. State this explicitly.
 - Reports are written to `{{ foundation.root }}/verification/reports/` and must be linked in evidence.
 - Report generation, reports, and task files must not contain secrets or sensitive command output.

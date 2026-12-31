@@ -561,8 +561,11 @@ testing, integration testing, runtime testing, end-to-end testing, regression
 testing, and architecture validation. `appliesTo` patterns are used only by
 `loam verify --changed`. Task-specific selection (`loam verify --task ID`)
 uses the task's frontmatter `checks:` list instead. `loam init` creates
-`checks.yaml` with `checks: []` and commented candidates; add or enable real
-checks before running `verify`.
+`checks.yaml` with `checks: []` and commented, disabled candidates from
+detected scripts and tooling configuration. Candidates are never auto-enabled:
+the verification skill asks the user before enabling check-only commands,
+while project tool configs (such as Ruff, ESLint, or Prettier files) remain
+project-owned and are never edited by LOAM.
 
 ## JSON output and automation
 

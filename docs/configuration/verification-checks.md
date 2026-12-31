@@ -7,7 +7,9 @@ description: The checks.yaml schema LOAM uses to run project verification comman
 
 `loam verify` reads `.loam/verification/checks.yaml`. This file is the single source of truth for what `verify` runs.
 
-`loam init` creates the file with `checks: []` plus commented examples and, when project scripts are detected, commented candidate entries. Commented entries are inactive. Add or enable checks and set `enabled: true` on each one you want to run.
+`loam init` creates the file with `checks: []` plus commented, disabled candidate entries when project scripts or tooling configuration are detected. Commented entries are inactive and `loam verify` never runs them. Candidates include a unique `id`, `name`, `level`, exact check-only `command`, `enabled: false`, and `appliesTo` globs where applicable.
+
+Tool configuration files created by the project (for example `ruff.toml`, `eslint.config.js`, `.prettierrc`, `tsconfig.json`, `mypy.ini`, or `analysis_options.yaml`) remain owned by the project and are not edited by LOAM. LOAM only uses their presence as detection evidence. An empty or unconfigured project gets no guessed candidates. When an agent configures verification, the verification skill asks the user before enabling candidates or adding checks. Add or enable checks and set `enabled: true` on each one you want to run.
 
 A fresh file looks like:
 
@@ -19,6 +21,12 @@ checks: []
 ```
 
 Until at least one check has `enabled: true`, `loam verify` fails with `NO_CHECKS_ENABLED` and exit code `2`. After validating your checks, set `verification.configured: true` in `.loam/config/project.yaml` so `loam check` stops warning `VERIFICATION_NOT_CONFIGURED`.
+
+## Init candidates
+
+Candidate generation is deterministic and read-only against project tooling. It recognizes detected package scripts plus common config signals such as Ruff, Flake8, Pylint, ESLint, Prettier, TypeScript, mypy, pyright, golangci-lint, Clippy, rustfmt, and Flutter analyze. It omits a candidate when the signal is ambiguous, never installs a tool, and does not add duplicate Node candidates when a matching package script already exists.
+
+The verification skill owns the confirmation flow: show detected candidates to the user, enable only approved checks, validate the command launches, then set `verification.configured: true` and run `loam verify`. Declining leaves candidates disabled.
 
 ## Minimal configured file
 

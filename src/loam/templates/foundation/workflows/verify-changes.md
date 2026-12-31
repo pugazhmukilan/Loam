@@ -19,7 +19,7 @@ outputs:
    - For a task with specific `checks`, run `loam verify --task <TASK-ID>`.
    - For a broad change, run `loam verify` or `loam verify --changed` (add `--base <ref>` when comparing against a branch or commit).
    - Use the `testing` skill to decide whether additional tests are needed beyond configured checks.
-3. If no checks are configured, do not report success: record the limitation, ask the developer to validate `checks.yaml`, and note what manual evidence was gathered instead.
+3. If no checks are configured, do not report success: use the `verification` skill's quality-check setup to ask the developer whether to enable detected candidates or add checks, record the limitation if they decline, and note what manual evidence was gathered instead.
 4. Run the verification and read the full result. Do not filter out failures.
 5. Use the `verification` skill to record evidence in the task's Verification Evidence section and summarize executed, passed, failed, and skipped checks with the report path.
 6. If checks fail, fix the cause or report the blocker; never weaken a check to make it pass.

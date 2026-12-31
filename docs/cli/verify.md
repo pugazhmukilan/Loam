@@ -34,7 +34,7 @@ defaults:
 checks: []
 ```
 
-If project scripts were detected, init adds commented-out candidate entries (`# - id: ...`, `# enabled: false`). They are not active until you uncomment/edit them and set `enabled: true`. Also set `verification.configured: true` in `.loam/config/project.yaml` after validating your checks.
+When project scripts or tooling configuration are detected, init adds commented-out candidate entries (`# - id: ...`, `# enabled: false`) with a suggested level, command, and `appliesTo` globs. They are not active until you uncomment/edit them and set `enabled: true`. When using a coding agent, the verification skill asks the user before enabling candidates; `loam init` and `loam verify` themselves never prompt or auto-enable checks. Set `verification.configured: true` in `.loam/config/project.yaml` after validating your checks. Use check-only commands, never auto-fix commands.
 
 A configured example:
 

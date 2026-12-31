@@ -43,6 +43,7 @@ loam --cwd ./my-project init
 5. **Apply the plan.**
    - Creates `.loam/config/foundation.yaml` and `.loam/config/project.yaml`.
    - Seeds starter files for instructions, context, state, tasks, features, workflows, verification, documentation, tools, reports, and skills.
+   - Writes `.loam/verification/checks.yaml` with `checks: []` and commented, disabled candidate checks from detected package scripts and tooling configuration (for example Ruff, ESLint, Prettier, TypeScript, mypy, pyright, Go, Rust, or Flutter). Nothing is enabled automatically.
    - Creates or verifies `AGENTS.md` and upserts managed LOAM blocks in `CLAUDE.md` and `.github/copilot-instructions.md` for enabled agents.
    - Seeds starter skills under `.agents/skills/` and `.claude/skills/` as enabled; existing skill directories are not overwritten.
    - Leaves existing root files that merely share names with foundation files alone; the `.loam/` copy is still created.
@@ -170,7 +171,7 @@ Conflict entries also appear in `errors` with `code: INIT_CONFLICT`, a message, 
 
 1. Run `loam status` to see what exists.
 2. Fill in project discovery documents under `.loam/context/`.
-3. Configure real verification checks in `.loam/verification/checks.yaml` (init creates `checks: []` with commented candidates).
+3. Review the commented verification candidates in `.loam/verification/checks.yaml`. Use the verification skill to ask the user which checks to enable, or enable validated check-only commands manually; set `verification.configured: true` after validation.
 4. Run `loam check` to validate the foundation.
 
 ## Related documentation
