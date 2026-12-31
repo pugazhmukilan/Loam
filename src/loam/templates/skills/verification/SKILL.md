@@ -1,7 +1,7 @@
 ---
 name: verification
 version: "1.0.0"
-description: Select applicable project checks, confirm missing lint/format checks with the user when needed, run loam verify, interpret results honestly, and record complete evidence for tasks and changes.
+description: Select applicable project checks, suggest missing lint/format/type-check/test checks to the user when needed, run loam verify, interpret results honestly, and record complete evidence for tasks and changes.
 ---
 
 # Verification
@@ -24,7 +24,7 @@ Ensure changes are verified against configured project checks and that evidence 
 
 ## Procedure
 
-1. **Read the rules and configuration.** Review [verification rules](../../../.loam/instructions/verification-rules.md), [strategy](../../../.loam/verification/strategy.md), and [checks.yaml](../../../.loam/verification/checks.yaml). If checks are empty, disabled, or present only as commented candidates, use [quality-check setup](references/quality-checks.md): ask the user before enabling checks, validate approved commands, then set `verification.configured: true`. If verification stays unconfigured, report that honestly; do not claim success.
+1. **Read the rules and configuration.** Review [verification rules](../../../.loam/instructions/verification-rules.md), [strategy](../../../.loam/verification/strategy.md), and [checks.yaml](../../../.loam/verification/checks.yaml). If checks are empty, disabled, present only as commented candidates, or project evidence suggests unconfigured checks such as tests, use [check setup](references/quality-checks.md) to suggest the relevant check kinds and ask the user before adding or enabling anything. Validate approved commands, set `verification.configured: true`, and run verification. If verification stays unconfigured, report that honestly; do not claim success.
 2. **Choose scope.** Follow [verification workflow](references/verification-workflow.md):
    - Task-specific: `loam verify --task <TASK-ID>` when the task lists `checks`.
    - Changed files: `loam verify --changed` (optionally `--base <git-ref>`) for diff-scoped work.
@@ -38,7 +38,7 @@ Ensure changes are verified against configured project checks and that evidence 
 ## References
 
 - [Verification workflow](references/verification-workflow.md)
-- [Quality-check setup](references/quality-checks.md)
+- [Check setup](references/quality-checks.md)
 - [Evidence guide](references/evidence-guide.md)
 - [Verification report template](templates/verification-report.md)
 - [Verification rules](../../../.loam/instructions/verification-rules.md)

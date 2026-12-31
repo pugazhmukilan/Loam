@@ -15,9 +15,10 @@ LOAM verification is a record of commands that ran. It is not a claim an agent a
 
 `loam init` is deterministic and never enables checks. It creates `.loam/verification/checks.yaml` with `checks: []` and, when project signals exist, commented candidates with a level, exact command, and `appliesTo` globs.
 
-- **Empty or unstructured project:** no candidates are written. The verification skill asks whether lint/format/type-check checks are wanted and which tool the project uses.
-- **Existing project with tooling:** candidates are written disabled. The verification skill proposes the concrete commands and asks the user before enabling anything. Declining leaves them disabled.
-- **User approval:** enable only check-only commands (for example `ruff check .`, `ruff format --check .`, `eslint .`, `prettier --check .`, `tsc --noEmit`), validate that the tool launches, set `verification.configured: true`, then run `loam verify`.
+- **Empty or unstructured project:** no candidates are written. The verification skill asks whether lint, formatting, type-checking, or test checks are wanted and which tools the project uses.
+- **Existing project with tooling or test files:** tool configs produce disabled candidates. The verification skill also suggests unconfigured check kinds based on project evidence, such as a `unit-testing` check when tests exist without a test check or an `e2e-testing` check when e2e files/config exist. It asks which command to use when the runner is not clear.
+- **User approval:** add or enable only approved check-only commands (for example `ruff check .`, `ruff format --check .`, `eslint .`, `prettier --check .`, `tsc --noEmit`, `pytest -q`), validate that the command launches, set `verification.configured: true`, then run `loam verify`. The agent edits `checks.yaml` after approval; `loam init` and `loam verify` do not prompt or add checks.
+- **User declines or is unsure:** leave verification unconfigured and report that honestly.
 
 Project tool configuration files such as `ruff.toml`, `eslint.config.*`, `.prettierrc`, and `tsconfig.json` define the rules. LOAM reads their presence as evidence and never edits them. To configure manually, edit `.loam/verification/checks.yaml`:
 

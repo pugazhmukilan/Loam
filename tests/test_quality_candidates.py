@@ -42,7 +42,21 @@ def test_empty_init_has_no_check_candidates_and_seeds_quality_reference(
     for root in (".agents/skills", ".claude/skills"):
         reference = initialized / root / "verification/references/quality-checks.md"
         assert reference.is_file()
-        assert "Decision Flow" in reference.read_text(encoding="utf-8")
+        text = reference.read_text(encoding="utf-8")
+        assert "Decision Flow" in text
+        for level in (
+            "static-analysis",
+            "formatting",
+            "linting",
+            "type-checking",
+            "unit-testing",
+            "integration-testing",
+            "runtime-testing",
+            "e2e-testing",
+            "regression-testing",
+            "architecture-validation",
+        ):
+            assert f"`{level}`" in text
 
 
 def test_init_renders_config_tool_candidates_as_disabled_yaml(project: Path) -> None:

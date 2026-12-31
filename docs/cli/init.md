@@ -171,7 +171,7 @@ Conflict entries also appear in `errors` with `code: INIT_CONFLICT`, a message, 
 
 1. Run `loam status` to see what exists.
 2. Fill in project discovery documents under `.loam/context/`.
-3. Review the commented verification candidates in `.loam/verification/checks.yaml`. Use the verification skill to ask the user which checks to enable, or enable validated check-only commands manually; set `verification.configured: true` after validation.
+3. Review the commented verification candidates in `.loam/verification/checks.yaml`. Use the verification skill to suggest relevant check kinds (lint, formatting, type-checking, tests, and others based on project evidence) and ask the user which checks to add or enable, or add validated check-only commands manually; set `verification.configured: true` after validation.
 4. Run `loam check` to validate the foundation.
 
 ## Related documentation

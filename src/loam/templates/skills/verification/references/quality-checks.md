@@ -1,52 +1,83 @@
-# Quality-Check Setup Reference
+# Verification Check Setup Reference
 
-Use this reference when `{{ foundation.root }}/verification/checks.yaml` has no enabled checks or contains disabled lint/format/type-check candidates. The goal is to configure only checks the developer confirms, using the project's real tooling.
+Use this reference when `{{ foundation.root }}/verification/checks.yaml` has no enabled checks, contains disabled candidates, or project evidence suggests checks that are not configured yet. This includes lint, formatting, type-checking, and test checks such as unit, integration, or end-to-end tests.
+
+The developer makes the final decision. LOAM itself does not create lint rules or enable checks; the agent asks, then updates `checks.yaml` only after approval.
 
 ## Decision Flow
 
-1. **Read current configuration and evidence.** Inspect `checks.yaml` candidates, `.loam/context/project-overview.md`, `.loam/context/conventions.md`, manifests, scripts, and tool configuration files such as `ruff.toml`, `eslint.config.*`, `.prettierrc*`, `tsconfig.json`, `mypy.ini`, `pyrightconfig.json`, `.golangci.yml`, `clippy.toml`, `analysis_options.yaml`, or `.rustfmt.toml`.
-2. **If disabled candidates exist**, show the concrete proposal to the developer and ask for approval. Example:
-   > Detected Ruff. Enable `ruff check .` (linting) and `ruff format --check .` (formatting) as verification checks?
-   Include the exact commands and levels. Do not enable them before the answer.
-3. **If no candidates exist but the project has stack evidence**, ask whether the developer wants lint, formatting, or type-check checks and which tool the project uses. Do not invent a tool or force a linter.
-4. **If the project has no relevant tooling**, ask whether verification is needed. If the developer declines, leave `checks.yaml` unconfigured and do not ask again in the same session.
-5. **If the developer declines detected candidates**, leave them commented/disabled (or leave `checks.yaml` empty) and report that verification is not configured. Do not modify lint/format configuration files.
-6. **If the developer approves**, enable only the approved checks:
-   - Set `enabled: true` and use check-only commands.
-   - Keep linting, formatting, and type-checking as separate checks.
-   - Set `level` from tool role and conservative `appliesTo` globs for source files.
+1. **Inspect configuration and project evidence.** Read `checks.yaml`, `.loam/context/project-overview.md`, `.loam/context/conventions.md`, manifests, scripts, CI configuration, tool configs, and test files or directories. Look for evidence of formatting, linting, type-checking, unit tests, integration tests, e2e tests, runtime smoke checks, regression suites, or architecture validation.
+2. **Separate what is known from what is missing.**
+   - Disabled candidates in `checks.yaml` are concrete LOAM suggestions from detected signals.
+   - A tool or test file exists, but no check is configured: this is a check opportunity.
+   - Nothing relevant exists: ask the developer whether checks are needed at all.
+3. **Suggest across check kinds, not just lint.** Present the relevant categories and exact commands when known. For example:
+   - Detected lint/format/type-check configs: propose those candidates.
+   - Found `tests/` or `*.test.*` files but no test check: suggest a `unit-testing` check and ask which runner/command the project uses.
+   - Found integration or e2e directories/scripts: suggest those levels separately; do not merge them into one vague "tests" check.
+   - If the project is empty or has no tooling, ask whether they want any checks and which kind.
+4. **Ask the user one clear question.** Example:
+   > I found disabled candidates for Ruff lint and format, plus tests under `tests/` with no test check. Enable the Ruff checks? Which test command should I add, for example `pytest -q`?
+   Do not enable or add anything before the answer.
+5. **If the developer approves**, enable or add only the approved checks:
+   - Update `.loam/verification/checks.yaml` directly; the agent owns this edit with approval. There is no interactive `loam init`/`verify` prompt that adds checks.
+   - Use check-only commands and separate checks for different levels.
+   - Set `level`, conservative `appliesTo` globs, and `enabled: true`.
+   - Validate that the command exists and launches in the project environment.
    - Set `verification.configured: true` in `{{ foundation.root }}/config/project.yaml`.
-   - Validate the command exists and launches in the project environment before enabling it.
    - Run `loam verify` (or `loam verify --task <TASK-ID>`) and `loam check`.
+6. **If the developer declines or does not know**, leave checks disabled/empty and report that verification is not configured. Do not ask again in the same session.
+
+## Check Kinds and Evidence
+
+Use the detection evidence to decide what to suggest. The exact command must be validated; the examples below are not automatic guesses.
+
+| Level | Evidence to look for | Typical check-only command |
+| --- | --- | --- |
+| `static-analysis` | Analyzer or build-check config/scripts | Existing script or analyzer check command |
+| `formatting` | Formatter config or format-check script | `ruff format --check .`, `prettier --check .`, `cargo fmt -- --check` |
+| `linting` | Linter config or lint script | `ruff check .`, `eslint .`, `golangci-lint run`, `flutter analyze` |
+| `type-checking` | `tsconfig.json`, mypy/pyright config, typecheck script | `tsc --noEmit`, `mypy .`, `pyright` |
+| `unit-testing` | `tests/`, `test_*.py`, `*.test.*`, `__tests__/`, test script/config | `pytest -q`, `npm test`, `flutter test`, `go test ./...`, `cargo test` |
+| `integration-testing` | `tests/integration/`, `integration/`, integration script/config | Existing project integration command |
+| `runtime-testing` | Documented smoke/startup check or runtime script | Existing project smoke command |
+| `e2e-testing` | `e2e/`, Playwright/Cypress config or e2e script | Existing script, `playwright test`, or `cypress run` |
+| `regression-testing` | Explicit regression suite or script | Existing project regression command |
+| `architecture-validation` | Boundary/import rules, link checker, custom validation script | Existing architecture or validation script |
+
+Test files prove that testing exists, but they may not reveal the runner or exact command. If no test script or runner config is detected, ask which command to use rather than assuming `pytest`, `jest`, or another runner.
 
 ## Candidate Ownership
 
 - Commented candidates in `checks.yaml` are canonical LOAM suggestions from detected project signals. They are inactive and `loam verify` does not run them.
-- Tool and manifest files created by the developer or project setup (for example `ruff.toml`, `eslint.config.js`, `.prettierrc`, `tsconfig.json`) remain the source of truth for that tool's rules. LOAM reads their presence; it does not edit them.
-- Do not maintain a second full command catalog here. Inspect the project and its scripts first. If a package script such as `npm run lint` already exists, prefer it over a raw binary command.
+- Project tool files created by the developer or project setup (for example `ruff.toml`, `eslint.config.js`, `.prettierrc`, `tsconfig.json`, `pytest.ini`, `vitest.config.ts`) remain the source of truth for that tool's rules.
+- LOAM reads those files as detection evidence and never edits them. It does not create lint rules or test configuration.
+- The agent edits `checks.yaml` after approval. If the user explicitly asks the agent to create or fix project lint/test configuration as a separate coding task, that is a normal project change, not something LOAM does during `init` or `verify`.
+- Prefer existing package scripts such as `npm run lint` or `npm test` when they exist.
 
-## Common Stack Examples
+## Common Command Examples
 
-Use these only as suggestions after confirming the project actually uses the tool and the executable is available:
+Use these only after confirming the project uses the tool and the command is available:
 
-| Stack | Linting | Formatting | Type checking |
+| Stack | Lint | Format | Tests |
 | --- | --- | --- | --- |
-| Python / Ruff | `ruff check .` | `ruff format --check .` | `mypy .` or `pyright` |
-| Python / Flake8 | `flake8 .` | — | `mypy .` or `pyright` |
-| Node / React | `eslint .` or existing lint script | `prettier --check .` or existing format script | `tsc --noEmit` or existing typecheck script |
-| Flutter / Dart | `flutter analyze` | `dart format --output=none --set-exit-if-changed .` | — |
-| Go | `golangci-lint run` | — | — |
-| Rust | `cargo clippy -- -D warnings` | `cargo fmt -- --check` | `cargo check` |
+| Python / Ruff | `ruff check .` | `ruff format --check .` | `pytest -q` or existing test script |
+| Python / Flake8 | `flake8 .` | — | `pytest -q` or existing test script |
+| Node / React | `eslint .` or lint script | `prettier --check .` or format script | `npm test`, `vitest run`, or `jest` |
+| Flutter / Dart | `flutter analyze` | `dart format --output=none --set-exit-if-changed .` | `flutter test` |
+| Go | `golangci-lint run` | — | `go test ./...` |
+| Rust | `cargo clippy -- -D warnings` | `cargo fmt -- --check` | `cargo test` |
 
-`appliesTo` selects whether the whole check runs for `loam verify --changed`; it does not narrow the command itself. Use source globs such as `**/*.py`, `**/*.ts`, `**/*.tsx`, `**/*.js`, `**/*.dart`, `**/*.go`, or `**/*.rs`. Leave `appliesTo` empty only for baseline checks that should always run.
+`appliesTo` selects whether the whole check runs for `loam verify --changed`; it does not narrow the command itself. Use source globs for linters/type checkers (for example `**/*.py`, `**/*.ts`, `**/*.dart`) and include source and test globs for test checks when appropriate. Leave `appliesTo` empty only for baseline checks that should always run.
 
 ## Guardrails
 
 - Never configure auto-fix or mutating commands in `checks.yaml`: use `ruff check` (not `--fix`), `ruff format --check` (not plain `ruff format`), `eslint` without `--fix`, `prettier --check` (not `--write`), and `cargo fmt -- --check`.
-- Do not install tools, modify lint/format configuration, or enable checks without explicit user approval.
-- Do not guess a command when the stack or tool is ambiguous; ask or leave verification unconfigured.
+- Do not install tools or edit project lint/format/test configuration without explicit user approval. LOAM never does this during `init` or `verify`.
+- Do not guess a check kind or command when evidence is ambiguous; ask the user or leave verification unconfigured.
 - Do not use `npx`/downloading fallbacks that may fetch packages during `loam verify`. Prefer existing project scripts or locally installed executables.
 - If a command launches but fails, record the real result; do not weaken or disable the check to make verification pass.
 - If verification remains unconfigured, report that honestly; never claim checks passed.
+- A unit test file is evidence to suggest `unit-testing`, not permission to enable or invent a test command.
 
 For scope selection and result interpretation, follow the [verification workflow](verification-workflow.md) and [evidence guide](evidence-guide.md).

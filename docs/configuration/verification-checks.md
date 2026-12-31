@@ -26,7 +26,7 @@ Until at least one check has `enabled: true`, `loam verify` fails with `NO_CHECK
 
 Candidate generation is deterministic and read-only against project tooling. It recognizes detected package scripts plus common config signals such as Ruff, Flake8, Pylint, ESLint, Prettier, TypeScript, mypy, pyright, golangci-lint, Clippy, rustfmt, and Flutter analyze. It omits a candidate when the signal is ambiguous, never installs a tool, and does not add duplicate Node candidates when a matching package script already exists.
 
-The verification skill owns the confirmation flow: show detected candidates to the user, enable only approved checks, validate the command launches, then set `verification.configured: true` and run `loam verify`. Declining leaves candidates disabled.
+The verification skill owns the confirmation flow: show detected candidates to the user, suggest other relevant check kinds when project evidence exists (for example `unit-testing` when test files exist but no test check is configured), enable or add only approved checks, validate the command launches, then set `verification.configured: true` and run `loam verify`. Unit test files show that a test check may be useful, but without a runner config or script the exact command is uncertain; the skill asks the user instead of guessing. The agent edits `checks.yaml` after approval; `loam init` and `loam verify` never add or enable checks interactively. Declining leaves candidates disabled.
 
 ## Minimal configured file
 

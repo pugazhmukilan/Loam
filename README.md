@@ -563,9 +563,11 @@ testing, and architecture validation. `appliesTo` patterns are used only by
 uses the task's frontmatter `checks:` list instead. `loam init` creates
 `checks.yaml` with `checks: []` and commented, disabled candidates from
 detected scripts and tooling configuration. Candidates are never auto-enabled:
-the verification skill asks the user before enabling check-only commands,
-while project tool configs (such as Ruff, ESLint, or Prettier files) remain
-project-owned and are never edited by LOAM.
+the verification skill suggests relevant check kinds—including lint,
+formatting, type-checking, and tests when evidence such as test files
+exists—and asks the user before adding or enabling anything. The agent edits
+`checks.yaml` after approval, while project tool configs (such as Ruff, ESLint,
+or Prettier files) remain project-owned and are never edited by LOAM.
 
 ## JSON output and automation
 
